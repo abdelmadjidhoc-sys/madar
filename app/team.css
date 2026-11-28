@@ -745,14 +745,64 @@ textarea.team-input {
   white-space: pre-wrap;
 }
 
-.team-actions-inline {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+
+/* ---------- Coverage requests (/adminmadar/coverage-requests) ---------- */
+.request-intro {
+  margin: 0 0 1.25rem;
+  color: rgba(28, 26, 23, 0.7);
+  font-size: 0.9rem;
 }
 
-.team-actions-inline .team-btn:first-child {
-  background: transparent;
-  color: var(--admin-teal);
-  border: 1.5px solid currentColor;
+.request-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.request-next .team-text,
+p.request-next {
+  margin: 0;
+}
+
+.request-prefill-note {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: rgba(232, 135, 58, 0.12);
+  font-size: 0.9rem;
+}
+
+.request-delete-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* New-request count on the nav link */
+.team-nav-count {
+  display: inline-block;
+  min-width: 1.35rem;
+  margin-inline-start: 0.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--admin-amber);
+  color: var(--admin-ink);
+  font-size: 0.75rem;
+  line-height: 1.35rem;
+  text-align: center;
+}
+
+.team-nav a[aria-current="page"] .team-nav-count {
+  background: var(--admin-ink);
+  color: var(--admin-cream);
+}
+
+.status-badge--request {
+  background: #fbe3c8;
+  color: #6b3300;
 }

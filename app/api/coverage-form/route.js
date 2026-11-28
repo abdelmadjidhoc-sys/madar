@@ -2,13 +2,12 @@
  * POST /api/coverage-form
  * Public coordination form (نموذج التنسيق للتغطية الإعلامية, page /coverage-form)
  * filled in by a client who wants Madar to cover their event. Each submission
- * creates a coverage (status "new", no team yet) and stores the answers in
- * coverage_briefs. The optional logo arrives base64-encoded in the JSON body
+ * is saved as a coverage request (coverage_requests), shown to managers on
+ * /adminmadar/coverage-requests; it is not a coverage. The optional logo arrives base64-encoded in the JSON body
  * and is stored as BYTEA.
  */
 import { getPool } from "@/lib/db";
 import { fromQatarInput } from "@/lib/coverageMeta";
-import { logActivity } from "@/lib/coverages";
 import { clientIp, tooManyAttempts } from "@/lib/rateLimit";
 
 const LOGO_MIME_TYPES = ["image/png", "image/jpeg", "image/svg+xml", "image/webp", "application/pdf"];
@@ -84,24 +83,18 @@ export async function POST(request) {
     return fail("Missing or invalid fields");
   }
 
-  const client = await getPool().connect();
   try {
-    await client.query("BEGIN");
-    const { rows } = await client.query(
-      `INSERT INTO coverages (title, organization, location, starts_at, status)
-       VALUES ($1, $2, $3, $4, 'new') RETURNING id`,
-      [eventName, organization, location, startsAt]
-    );
-    const coverageId = rows[0].id;
-    await client.query(
-      `INSERT INTO coverage_briefs
-         (coverage_id, event_name, main_goal, youth_message, organizer_name, organizer_phone,
-          key_figures, interviewees, collab, instagram, include_logo, logo_filename,
-          logo_mime_type, logo_data)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+    await getPool().query(
+      `INSERT INTO coverage_requests
+         (event_name, organization, starts_at, location, main_goal, youth_message, organizer_name,
+          organizer_phone, key_figures, interviewees, collab, instagram, include_logo,
+          logo_filename, logo_mime_type, logo_data)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
       [
-        coverageId,
         eventName,
+        organization,
+        startsAt,
+        location,
         mainGoal,
         youthMessage,
         organizerName,
@@ -116,14 +109,9 @@ export async function POST(request) {
         logoData,
       ]
     );
-    await logActivity(client, coverageId, null, "brief");
-    await client.query("COMMIT");
     return Response.json({ ok: true });
   } catch (err) {
-    await client.query("ROLLBACK").catch(() => {});
-    console.error("coverage form insert failed", err);
+    console.error("coverage request insert failed", err);
     return fail("Server error", 500);
-  } finally {
-    client.release();
   }
 }

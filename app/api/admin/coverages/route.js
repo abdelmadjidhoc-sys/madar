@@ -54,6 +54,13 @@ export async function POST(request) {
     const id = rows[0].id;
     await setAssignments(client, id, value.photographerIds, value.editorId);
     await logActivity(client, id, member.id, "created");
+    // Created from a coverage request (/adminmadar/coverage-requests): link them.
+    if (Number.isInteger(body.requestId)) {
+      await client.query("UPDATE coverage_requests SET coverage_id = $1 WHERE id = $2 AND coverage_id IS NULL", [
+        id,
+        body.requestId,
+      ]);
+    }
     await client.query("COMMIT");
     createdId = id;
   } catch (e) {

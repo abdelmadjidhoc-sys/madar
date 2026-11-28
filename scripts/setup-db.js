@@ -138,15 +138,16 @@ async function main() {
 
   console.log("coverages tables are ready.");
 
-  // Coordination form (نموذج التنسيق, public page /coverage-form): every client
-  // submission creates a coverage (status "new") plus its answers in coverage_briefs.
-  // form_token came from an earlier draft of the form (a private link per coverage).
-  await client.query("ALTER TABLE coverages DROP COLUMN IF EXISTS form_token");
-
+  // Coverage requests: the public coordination form (نموذج التنسيق, /coverage-form)
+  // that clients fill in. A request is separate from a coverage; a manager can
+  // create a coverage from it later (coverage_id then points to it).
   await client.query(`
-    CREATE TABLE IF NOT EXISTS coverage_briefs (
-      coverage_id INTEGER PRIMARY KEY REFERENCES coverages(id) ON DELETE CASCADE,
+    CREATE TABLE IF NOT EXISTS coverage_requests (
+      id SERIAL PRIMARY KEY,
       event_name TEXT NOT NULL,
+      organization TEXT NOT NULL,
+      starts_at TIMESTAMPTZ NOT NULL,
+      location TEXT NOT NULL,
       main_goal TEXT NOT NULL,
       youth_message TEXT NOT NULL,
       organizer_name TEXT NOT NULL,
@@ -159,12 +160,16 @@ async function main() {
       logo_filename TEXT,
       logo_mime_type TEXT,
       logo_data BYTEA,
-      submitted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      coverage_id INTEGER REFERENCES coverages(id) ON DELETE SET NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
   `);
 
-  console.log("coverage_briefs table is ready.");
+  // Earlier drafts of the form: a private link per coverage, then answers attached to a coverage.
+  await client.query("ALTER TABLE coverages DROP COLUMN IF EXISTS form_token");
+  await client.query("DROP TABLE IF EXISTS coverage_briefs");
+
+  console.log("coverage_requests table is ready.");
 
   await client.end();
 }

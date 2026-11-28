@@ -6,9 +6,12 @@ import { TYPES, TYPE_LABELS, toQatarInput } from "@/lib/coverageMeta";
 /**
  * Create / edit a coverage (مسؤول and above). `people` = assignable members
  * (عضو and above); every one of them can be picked as photographer or editor.
+ * `prefill` (new coverages only) comes from a coverage request: its fields fill
+ * the form and `requestId` links the request to the coverage that gets created.
  */
-export default function CoverageForm({ people, coverage }) {
+export default function CoverageForm({ people, coverage, prefill }) {
   const editing = Boolean(coverage);
+  const initial = coverage || prefill || {};
   const initialPhotographers = coverage ? coverage.team.filter((p) => p.kind === "photographer").map((p) => p.memberId) : [];
   const initialEditor = coverage ? coverage.team.find((p) => p.kind === "editor")?.memberId ?? null : null;
 
@@ -39,6 +42,7 @@ export default function CoverageForm({ people, coverage }) {
       notes: data.get("notes"),
       photographerIds,
       editorId,
+      ...(!editing && prefill ? { requestId: prefill.requestId } : {}),
     };
 
     try {
@@ -60,24 +64,24 @@ export default function CoverageForm({ people, coverage }) {
     <form className="team-form" onSubmit={handleSubmit}>
       <label className="team-field">
         <span>عنوان التغطية *</span>
-        <input className="team-input" name="title" required maxLength={150} defaultValue={coverage?.title} autoFocus />
+        <input className="team-input" name="title" required maxLength={150} defaultValue={initial.title} autoFocus />
       </label>
 
       <div className="team-grid-2">
         <label className="team-field">
           <span>الجهة / الفعالية</span>
-          <input className="team-input" name="organization" maxLength={150} defaultValue={coverage?.organization} />
+          <input className="team-input" name="organization" maxLength={150} defaultValue={initial.organization} />
         </label>
         <label className="team-field">
           <span>المكان</span>
-          <input className="team-input" name="location" maxLength={200} defaultValue={coverage?.location} />
+          <input className="team-input" name="location" maxLength={200} defaultValue={initial.location} />
         </label>
       </div>
 
       <div className="team-grid-2">
         <label className="team-field">
           <span>بداية التغطية * (بتوقيت قطر)</span>
-          <input className="team-input" type="datetime-local" name="startsAt" dir="ltr" required defaultValue={toQatarInput(coverage?.startsAt)} />
+          <input className="team-input" type="datetime-local" name="startsAt" dir="ltr" required defaultValue={toQatarInput(initial.startsAt)} />
         </label>
         <label className="team-field">
           <span>نهاية التغطية (اختياري)</span>

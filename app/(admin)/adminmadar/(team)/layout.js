@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import MemberShell from "@/components/admin/MemberShell";
 import TeamHeader from "@/components/admin/TeamHeader";
+import { countOpenRequests } from "@/lib/coverageRequests";
 import { currentMember } from "@/lib/session";
 import { ROLE_LABELS, canSeeRequests, isAdminRole, isMemberOrAbove } from "@/lib/roles";
 
@@ -21,6 +22,9 @@ export default async function TeamLayout({ children }) {
     );
   }
 
+  // New coverage requests (not yet turned into a coverage), shown on the nav link.
+  const openCoverageRequests = isAdminRole(member.role) ? await countOpenRequests() : 0;
+
   return (
     <>
       <TeamHeader
@@ -28,6 +32,7 @@ export default async function TeamLayout({ children }) {
         roleLabel={ROLE_LABELS[member.role]}
         isAdmin={isAdminRole(member.role)}
         showRequests={canSeeRequests(member.role)}
+        openCoverageRequests={openCoverageRequests}
       />
       {children}
     </>
