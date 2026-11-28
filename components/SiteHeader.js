@@ -20,6 +20,15 @@ export default function SiteHeader({ onHome = false }) {
   const { lang, setLang, t } = useLang();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  // A logged-in member gets "Dashboard" instead of "Member login".
+  useEffect(() => {
+    fetch("/api/session", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setLoggedIn(Boolean(data && data.loggedIn)))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const toggleShadow = () => setScrolled(window.scrollY > 8);
@@ -62,8 +71,8 @@ export default function SiteHeader({ onHome = false }) {
         </nav>
 
         <div className="header-actions">
-          <a className="login-link" href="/adminmadar/login">
-            {t("nav.login")}
+          <a className="login-link" href={loggedIn ? "/adminmadar" : "/adminmadar/login"}>
+            {t(loggedIn ? "nav.dashboard" : "nav.login")}
           </a>
           <button className="lang-toggle" type="button" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>
             <span>{t("nav.langToggle")}</span>

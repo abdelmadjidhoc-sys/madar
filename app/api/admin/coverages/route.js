@@ -1,11 +1,14 @@
 /**
- * POST /api/admin/coverages — create a coverage and its team (مسؤول / CEO only).
+ * POST /api/admin/coverages — create a coverage and its team (مسؤول and above).
+ * Everyone put on the team gets a "you've been assigned" email (lib/notifications.js).
  */
 import { authorize } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { isAdminRole } from "@/lib/roles";
 import { autoStatus, parseCoverageInput } from "@/lib/coverageInput";
-import { logActivity, setAssignments } from "@/lib/coverages";
+import { getCoverage, logActivity, setAssignments } from "@/lib/coverages";
+import { notifyNewAssignments } from "@/lib/notifications";
+import { siteOrigin } from "@/lib/siteOrigin";
 
 const fail = (error, status = 400) => Response.json({ ok: false, error }, { status });
 
@@ -17,6 +20,7 @@ export async function POST(request) {
   const { value, error } = parseCoverageInput(body);
   if (error) return fail(error);
 
+  let createdId;
   const client = await getPool().connect();
   try {
     const team = [...value.photographerIds, ...(value.editorId ? [value.editorId] : [])];
@@ -51,12 +55,26 @@ export async function POST(request) {
     await setAssignments(client, id, value.photographerIds, value.editorId);
     await logActivity(client, id, member.id, "created");
     await client.query("COMMIT");
-    return Response.json({ ok: true, id });
+    createdId = id;
   } catch (e) {
     await client.query("ROLLBACK").catch(() => {});
     console.error("create coverage failed", e);
     return fail("تعذّر حفظ التغطية. حاول مرة أخرى", 500);
   } finally {
     client.release();
+  }
+
+  // After the connection is released (the pool holds a single connection).
+  await emailTeam(request, createdId, member.id);
+  return Response.json({ ok: true, id: createdId });
+}
+
+/** "You've been assigned" emails; a failure here never fails the request. */
+async function emailTeam(request, id, actorId) {
+  try {
+    const coverage = await getCoverage(id);
+    if (coverage) await notifyNewAssignments({ coverage, actorId, origin: siteOrigin(request) });
+  } catch (e) {
+    console.error("assignment emails failed", e);
   }
 }

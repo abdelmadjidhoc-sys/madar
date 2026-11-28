@@ -4,6 +4,7 @@ import CoverageActions from "@/components/admin/CoverageActions";
 import StatusBadge from "@/components/admin/StatusBadge";
 import TeamChips from "@/components/admin/TeamChips";
 import { getActivity, getCoverage } from "@/lib/coverages";
+import { getBrief } from "@/lib/coverageBriefs";
 import {
   STATUS_LABELS,
   TYPE_LABELS,
@@ -29,6 +30,8 @@ function describe(entry) {
       return "تم تعديل فريق العمل";
     case "link":
       return "تم تحديث رابط المونتاج";
+    case "brief":
+      return "طلب تغطية من الجهة المنظمة عبر نموذج التنسيق";
     case "status":
       return "الحالة: " + STATUS_LABELS[entry.from] + " ← " + STATUS_LABELS[entry.to];
     default:
@@ -42,6 +45,7 @@ export default async function CoverageDetailPage({ params }) {
   const coverage = await getCoverage(id);
   if (!coverage) notFound();
   const activity = await getActivity(id);
+  const brief = await getBrief(id);
 
   const admin = isAdminRole(member.role);
 
@@ -139,6 +143,87 @@ export default async function CoverageDetailPage({ params }) {
           </div>
         </dl>
       </section>
+
+      {brief && (
+      <section className="team-panel">
+        <h2>نموذج التنسيق (من الجهة المنظمة)</h2>
+        {(
+          <dl className="team-facts">
+            <div>
+              <dt>تاريخ الإرسال</dt>
+              <dd>{formatShortDateTime(brief.updatedAt)}</dd>
+            </div>
+            <div>
+              <dt>اسم الفعالية</dt>
+              <dd>{brief.eventName}</dd>
+            </div>
+            <div>
+              <dt>الهدف الرئيسي</dt>
+              <dd className="brief-multiline">{brief.mainGoal}</dd>
+            </div>
+            <div>
+              <dt>الرسالة للشباب</dt>
+              <dd className="brief-multiline">{brief.youthMessage}</dd>
+            </div>
+            <div>
+              <dt>المنظم / المسؤول عن التنسيق</dt>
+              <dd>
+                {brief.organizerName} ·{" "}
+                <a className="team-link" href={"tel:" + brief.organizerPhone} dir="ltr">
+                  {brief.organizerPhone}
+                </a>
+              </dd>
+            </div>
+            {brief.keyFigures && (
+              <div>
+                <dt>الشخصيات البارزة</dt>
+                <dd className="brief-multiline">{brief.keyFigures}</dd>
+              </div>
+            )}
+            {brief.interviewees && (
+              <div>
+                <dt>المرشحون للمقابلات</dt>
+                <dd className="brief-multiline">{brief.interviewees}</dd>
+              </div>
+            )}
+            <div>
+              <dt>النشر المشترك (Collaboration)</dt>
+              <dd>
+                {brief.collab ? "نعم" : "لا"}
+                {brief.collab && brief.instagram && (
+                  <>
+                    {" · "}
+                    <a
+                      className="team-link"
+                      href={"https://www.instagram.com/" + brief.instagram.replace(/^@/, "")}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      dir="ltr"
+                    >
+                      {brief.instagram}
+                    </a>
+                  </>
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt>إدراج الشعار في الفيديو</dt>
+              <dd>
+                {brief.includeLogo ? "نعم" : "لا"}
+                {brief.hasLogo && (
+                  <>
+                    {" · "}
+                    <a className="team-link" href={"/api/admin/coverages/" + coverage.id + "/logo"} dir="ltr">
+                      تحميل الشعار ({brief.logoFilename})
+                    </a>
+                  </>
+                )}
+              </dd>
+            </div>
+          </dl>
+        )}
+      </section>
+      )}
 
       <CoverageActions
         coverageId={coverage.id}

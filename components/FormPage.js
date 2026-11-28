@@ -15,8 +15,17 @@ import { ArrowIcon } from "./icons";
  * `standalone` drops the header, back link, and footer — just the form plus
  * Madar's social icons, for a page shared on its own before the main site is public.
  * `videoSrc` shows a silent looping video above the heading.
+ * `showLogo` puts the Madar logo above the heading.
  */
-export default function FormPage({ pageKey, backHref, introKeys = ["intro"], standalone = false, videoSrc, children }) {
+export default function FormPage({
+  pageKey,
+  backHref,
+  introKeys = ["intro"],
+  standalone = false,
+  videoSrc,
+  showLogo = false,
+  children,
+}) {
   const { t } = useLang();
 
   return (
@@ -32,6 +41,8 @@ export default function FormPage({ pageKey, backHref, introKeys = ["intro"], sta
                 <span>{t(pageKey + ".backLink")}</span>
               </a>
             )}
+
+            {showLogo && <img className="form-page-logo" src="/assets/images/logo-on-light.svg" alt={t("brand.name")} />}
 
             {videoSrc && <HeroVideo src={videoSrc} />}
 

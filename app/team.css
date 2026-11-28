@@ -719,3 +719,40 @@ textarea.team-input {
     display: none;
   }
 }
+
+/* ---------- Coordination form (coverage detail) ---------- */
+.brief-link {
+  margin-bottom: 1rem;
+}
+
+.brief-link .team-text {
+  margin-top: 0;
+}
+
+.brief-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.brief-link-row .team-link {
+  word-break: break-all;
+}
+
+.brief-multiline {
+  white-space: pre-wrap;
+}
+
+.team-actions-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.team-actions-inline .team-btn:first-child {
+  background: transparent;
+  color: var(--admin-teal);
+  border: 1.5px solid currentColor;
+}

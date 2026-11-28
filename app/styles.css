@@ -2129,3 +2129,141 @@ section h2 {
   object-fit: cover;
   border-radius: 8px;
 }
+
+/* ---------- Coverage coordination form (/coverage-form) ---------- */
+.coverage-brief-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-inline-start: var(--space-5);
+  font-size: 0.92rem;
+  line-height: 1.8;
+  color: rgba(28, 26, 23, 0.8);
+}
+
+.coverage-brief-notes li::marker {
+  color: var(--color-amber);
+}
+
+.coverage-brief-thanks {
+  font-weight: 600;
+  color: var(--color-teal);
+  line-height: 1.8;
+}
+
+.form-page-logo {
+  display: block;
+  width: clamp(120px, 30vw, 170px);
+  height: auto;
+  margin-bottom: var(--space-6);
+}
+
+/* Date/time as dropdowns, so it reads in Arabic whatever the browser's language */
+.form-date-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  max-width: 26rem;
+}
+
+.form-date-group select {
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid rgba(28, 26, 23, 0.16);
+  background: var(--color-cream);
+  color: var(--color-ink);
+  min-width: 0;
+}
+
+.form-date-group select:focus-visible {
+  outline: none;
+  border-color: var(--color-teal);
+}
+
+/* Optional logo upload (drag and drop) under the logo note */
+.logo-drop-row {
+  margin-block: var(--space-3) var(--space-2);
+}
+
+.logo-drop {
+  position: relative;
+  border: 2px dashed rgba(14, 92, 104, 0.35);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+  transition: border-color 0.2s var(--ease-out), background 0.2s var(--ease-out);
+}
+
+.logo-drop:hover,
+.logo-drop--active {
+  border-color: var(--color-teal);
+  background: rgba(14, 92, 104, 0.06);
+}
+
+.logo-drop:focus-within {
+  border-color: var(--color-teal);
+}
+
+.logo-drop--filled {
+  border-style: solid;
+}
+
+/* The real file input covers the zone, so a click anywhere opens the picker */
+.logo-drop-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.logo-drop--filled .logo-drop-input {
+  display: none;
+}
+
+.logo-drop-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.logo-drop-text strong {
+  color: var(--color-teal);
+  font-size: 0.92rem;
+}
+
+.logo-drop-text span {
+  font-size: 0.8rem;
+  color: rgba(28, 26, 23, 0.6);
+}
+
+.logo-drop-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+.logo-drop-remove {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-maroon);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: var(--space-1) var(--space-2);
+}
+
+.logo-drop-error {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-maroon);
+}

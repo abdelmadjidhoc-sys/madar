@@ -11,6 +11,8 @@ import { isAdminRole, isMemberOrAbove } from "@/lib/roles";
 import { STATUSES, STATUS_LABELS, allowedNextStatuses, canEditLink } from "@/lib/coverageMeta";
 import { autoStatus, parseCoverageInput } from "@/lib/coverageInput";
 import { cleanUrl, getCoverage, logActivity, setAssignments } from "@/lib/coverages";
+import { notifyNewAssignments } from "@/lib/notifications";
+import { siteOrigin } from "@/lib/siteOrigin";
 
 const fail = (error, status = 400) => Response.json({ ok: false, error }, { status });
 
@@ -21,6 +23,8 @@ export async function PATCH(request, { params }) {
   const id = Number((await params).id);
   const body = await request.json().catch(() => ({}));
 
+  let response;
+  let teamBefore = null;
   const client = await getPool().connect();
   try {
     await client.query("BEGIN");
@@ -32,15 +36,17 @@ export async function PATCH(request, { params }) {
     }
     const coverage = await getCoverage(id, client);
 
-    let response;
     if (body.action === "update") response = await update(client, member, coverage, body);
     else if (body.action === "status") response = await changeStatus(client, member, coverage, body);
     else if (body.action === "link") response = await changeLink(client, member, coverage, body);
     else response = fail("طلب غير معروف");
 
-    if (response.ok) await client.query("COMMIT");
-    else await client.query("ROLLBACK");
-    return response;
+    if (response.ok) {
+      await client.query("COMMIT");
+      if (body.action === "update") teamBefore = coverage.team;
+    } else {
+      await client.query("ROLLBACK");
+    }
   } catch (e) {
     await client.query("ROLLBACK").catch(() => {});
     console.error("update coverage failed", e);
@@ -48,6 +54,20 @@ export async function PATCH(request, { params }) {
   } finally {
     client.release();
   }
+
+  // Email the people newly added to the team (after the connection is released:
+  // the pool holds a single connection). A failure here never fails the request.
+  if (teamBefore) {
+    try {
+      const updated = await getCoverage(id);
+      if (updated) {
+        await notifyNewAssignments({ coverage: updated, previousTeam: teamBefore, actorId: member.id, origin: siteOrigin(request) });
+      }
+    } catch (e) {
+      console.error("assignment emails failed", e);
+    }
+  }
+  return response;
 }
 
 async function update(client, member, coverage, body) {

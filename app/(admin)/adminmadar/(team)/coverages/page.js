@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CopyLinkButton from "@/components/admin/CopyLinkButton";
 import CoverageBrowser from "@/components/admin/CoverageBrowser";
 import { listCoverages } from "@/lib/coverages";
 import { requireMember } from "@/lib/session";
@@ -15,9 +16,13 @@ export default async function CoveragesPage() {
       <div className="team-section-head">
         <h1 className="team-title">التغطيات</h1>
         {isAdminRole(member.role) && (
-          <Link className="team-btn" href="/adminmadar/coverages/new">
-            + تغطية جديدة
-          </Link>
+          <div className="team-actions-inline">
+            {/* The public coordination form clients fill in to request a coverage */}
+            <CopyLinkButton path="/coverage-form" label="نسخ رابط نموذج طلب التغطية" />
+            <Link className="team-btn" href="/adminmadar/coverages/new">
+              + تغطية جديدة
+            </Link>
+          </div>
         )}
       </div>
       <CoverageBrowser coverages={coverages} memberId={member.id} />

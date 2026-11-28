@@ -5,9 +5,18 @@
  * proxy doesn't touch the database); the pages and every API handler load the
  * member from the database and check their role (lib/auth.js), so this is
  * not the only line of defense.
+ *
+ * It also keeps active members logged in: once a session cookie is a day old,
+ * every visit re-issues it with a fresh 90-day expiry (lib/auth.js).
  */
 import { NextResponse } from "next/server";
-import { getSessionMemberId } from "@/lib/auth";
+import {
+  SESSION_COOKIE,
+  getSessionMemberId,
+  getSessionToken,
+  refreshedSessionToken,
+  sessionCookieOptions,
+} from "@/lib/auth";
 
 const OPEN_PATHS = [
   "/adminmadar/login",
@@ -19,9 +28,16 @@ const OPEN_PATHS = [
 
 export function proxy(request) {
   const { pathname } = request.nextUrl;
-  if (OPEN_PATHS.includes(pathname) || getSessionMemberId(request) !== null) {
-    return NextResponse.next();
+  if (pathname === "/api/admin/logout") return NextResponse.next();
+
+  if (getSessionMemberId(request) !== null) {
+    const response = NextResponse.next();
+    const fresh = refreshedSessionToken(getSessionToken(request));
+    if (fresh) response.cookies.set(SESSION_COOKIE, fresh, sessionCookieOptions());
+    return response;
   }
+
+  if (OPEN_PATHS.includes(pathname)) return NextResponse.next();
 
   // CV links are opened straight from the Excel export: log in, then come back to the file.
   const { searchParams } = request.nextUrl;
