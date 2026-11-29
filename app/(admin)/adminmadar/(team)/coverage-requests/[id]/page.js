@@ -135,6 +135,16 @@ export default async function CoverageRequestPage({ params }) {
               )}
             </dd>
           </div>
+          {req.remarks && (
+            <div>
+              <dt>ملاحظات</dt>
+              <dd className="brief-multiline">{req.remarks}</dd>
+            </div>
+          )}
+          <div>
+            <dt>الإقرار بالملاحظات</dt>
+            <dd>{req.acceptedAt ? "تم الاطلاع والموافقة" : "—"}</dd>
+          </div>
           <div>
             <dt>تاريخ الإرسال</dt>
             <dd>{formatShortDateTime(req.createdAt)}</dd>

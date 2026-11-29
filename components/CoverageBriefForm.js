@@ -94,6 +94,8 @@ export default function CoverageBriefForm() {
       const filled = data.get("day") && data.get("month") && data.get("year");
       dateRef.current.setCustomValidity(filled && !isRealDate(data) ? t("coverageForm.invalidDate") : "");
     }
+    // From the first attempt on, missing fields are highlighted (see .was-validated in styles.css).
+    form.classList.add("was-validated");
     if (!form.reportValidity()) return;
 
     setSubmitting(true);
@@ -119,6 +121,8 @@ export default function CoverageBriefForm() {
             collab: data.get("collab") === "yes",
             instagram: data.get("instagram"),
             includeLogo: data.get("includeLogo") === "yes",
+            remarks: data.get("remarks"),
+            accepted: data.get("accepted") === "yes",
             logoFilename: logoFile ? logoFile.name : null,
             logoMimeType: logoFile ? logoFile.type : null,
             logoBase64,
@@ -132,6 +136,7 @@ export default function CoverageBriefForm() {
       .then(() => {
         setStatus("success");
         form.reset();
+        form.classList.remove("was-validated");
         setCollab(false);
         removeLogo();
       })
@@ -220,8 +225,7 @@ export default function CoverageBriefForm() {
       </div>
 
       <fieldset className="form-row">
-        <legend>{t("coverageForm.startsAtLabel")}</legend>
-        <p className="form-hint">{t("coverageForm.startsAtHint")}</p>
+        <legend>{t("coverageForm.dateLabel")}</legend>
         <div className="form-date-group">
           <select name="day" ref={dateRef} aria-label={t("coverageForm.day")} required defaultValue="">
             <option value="" disabled>{t("coverageForm.day")}</option>
@@ -242,6 +246,11 @@ export default function CoverageBriefForm() {
             ))}
           </select>
         </div>
+      </fieldset>
+
+      <fieldset className="form-row">
+        <legend>{t("coverageForm.timeLabel")}</legend>
+        <p className="form-hint">{t("coverageForm.startsAtHint")}</p>
         <div className="form-date-group">
           <select name="hour" aria-label={t("coverageForm.hour")} required defaultValue="">
             <option value="" disabled>{t("coverageForm.hour")}</option>
@@ -337,6 +346,19 @@ export default function CoverageBriefForm() {
           </li>
         ))}
       </ul>
+
+      <div className="form-row">
+        <label htmlFor="remarks">
+          <span>{t("coverageForm.remarksLabel")}</span>
+          {optional}
+        </label>
+        <textarea id="remarks" name="remarks" rows={4}></textarea>
+      </div>
+
+      <label className="form-choice form-choice--declaration">
+        <input type="checkbox" name="accepted" value="yes" required />
+        <span>{t("coverageForm.acceptText")}</span>
+      </label>
 
       <p className="coverage-brief-thanks">{t("coverageForm.thanks")}</p>
 

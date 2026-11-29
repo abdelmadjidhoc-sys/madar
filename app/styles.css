@@ -1276,6 +1276,7 @@ section h2 {
 
 /* ---------- Join form (/join) additions ---------- */
 .form-section-title {
+  max-width: none;
   font-size: 1.1rem;
   color: var(--color-teal);
   padding-block-end: var(--space-2);
@@ -1353,6 +1354,46 @@ section h2 {
 
 .form-status[data-state="success"] {
   color: var(--color-teal);
+}
+
+/* Missing required fields, once the visitor has tried to send (class added by the form). */
+.contact-form.was-validated input:not([type="radio"], [type="checkbox"]):invalid,
+.contact-form.was-validated textarea:invalid,
+.contact-form.was-validated select:invalid {
+  border-color: var(--color-maroon);
+  box-shadow: 0 0 0 3px rgba(122, 30, 51, 0.18);
+  background-color: #fdf3f5;
+  animation: field-missing 0.35s ease;
+}
+
+.contact-form.was-validated .form-choice-group:has(input:invalid),
+.contact-form.was-validated .form-choice--declaration:has(input:invalid) {
+  align-self: flex-start;
+  padding: 0.45rem 0.8rem;
+  margin-inline: -0.8rem;
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1.5px var(--color-maroon);
+  background-color: rgba(122, 30, 51, 0.08);
+  animation: field-missing 0.35s ease;
+}
+
+.contact-form.was-validated .form-row:has(:invalid) > label,
+.contact-form.was-validated .form-row:has(:invalid) > legend,
+.contact-form.was-validated .form-choice--declaration:has(input:invalid) span {
+  color: var(--color-maroon);
+}
+
+@keyframes field-missing {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-form.was-validated :invalid,
+  .contact-form.was-validated :has(input:invalid) {
+    animation: none;
+  }
 }
 
 .form-status[data-state="error"] {
@@ -2135,14 +2176,29 @@ section h2 {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding-inline-start: var(--space-5);
+  list-style: none;
+  padding: 0;
+  margin: 0;
   font-size: 0.92rem;
   line-height: 1.8;
   color: rgba(28, 26, 23, 0.8);
 }
 
-.coverage-brief-notes li::marker {
-  color: var(--color-amber);
+/* Amber dot hanging at the start edge, so the text lines up with the titles above. */
+.coverage-brief-notes li {
+  position: relative;
+  padding-inline-start: 1.1rem;
+}
+
+.coverage-brief-notes li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.75em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-amber);
 }
 
 .coverage-brief-thanks {

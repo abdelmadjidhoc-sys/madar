@@ -165,6 +165,10 @@ async function main() {
     );
   `);
 
+  // Free notes from the client and when they ticked "I read and accept".
+  await client.query("ALTER TABLE coverage_requests ADD COLUMN IF NOT EXISTS remarks TEXT");
+  await client.query("ALTER TABLE coverage_requests ADD COLUMN IF NOT EXISTS accepted_at TIMESTAMPTZ");
+
   // Earlier drafts of the form: a private link per coverage, then answers attached to a coverage.
   await client.query("ALTER TABLE coverages DROP COLUMN IF EXISTS form_token");
   await client.query("DROP TABLE IF EXISTS coverage_briefs");
