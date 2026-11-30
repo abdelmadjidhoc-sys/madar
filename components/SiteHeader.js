@@ -12,12 +12,12 @@ const LINKS = [
 ];
 
 /**
- * Sticky header with nav, language toggle, and mobile menu.
+ * Sticky header with nav and mobile menu (the language switch lives in the footer).
  * Nav links go to the four site pages; the current one gets aria-current.
  * `onHome` makes the logo an in-page #top link instead of a link to /.
  */
 export default function SiteHeader({ onHome = false }) {
-  const { lang, setLang, t } = useLang();
+  const { t } = useLang();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
@@ -74,9 +74,6 @@ export default function SiteHeader({ onHome = false }) {
           <a className="login-link" href={loggedIn ? "/adminmadar" : "/adminmadar/login"}>
             {t(loggedIn ? "nav.dashboard" : "nav.login")}
           </a>
-          <button className="lang-toggle" type="button" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>
-            <span>{t("nav.langToggle")}</span>
-          </button>
           <button
             className="nav-toggle"
             type="button"

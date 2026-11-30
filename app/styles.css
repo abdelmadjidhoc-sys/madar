@@ -124,6 +124,16 @@ p {
   max-width: 68ch;
 }
 
+/* Arabic paragraphs: justified edge to edge; the last line stays at the
+   start (default text-align-last: auto). Centred contexts opt back out. */
+html[lang="ar"] p {
+  text-align: justify;
+}
+
+html[lang="ar"] :is(.stats, .footer-credit, .links-profile, .logo-drop, .link-button-text) p {
+  text-align: inherit;
+}
+
 button {
   font: inherit;
   color: inherit;
@@ -339,27 +349,6 @@ html[dir="rtl"] .icon-arrow--back {
   gap: var(--space-3);
 }
 
-.lang-toggle {
-  border: 1.5px solid rgba(243, 239, 231, 0.4);
-  border-radius: var(--radius-pill);
-  padding: 0.5rem 1.1rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-ink-on-teal);
-  transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
-}
-
-/* The toggle always shows the OTHER language's name (e.g. "English" while the
-   page itself is Arabic), so it deliberately breaks from --font-body (which
-   follows the page's own language) and sets its own script's font directly. */
-html[lang="ar"] .lang-toggle {
-  font-family: var(--font-body-en);
-}
-
-html[lang="en"] .lang-toggle {
-  font-family: var(--font-body-ar);
-}
-
 .login-link {
   border-radius: var(--radius-pill);
   padding: 0.5rem 1.1rem;
@@ -373,11 +362,6 @@ html[lang="en"] .lang-toggle {
 
 .login-link:hover {
   filter: brightness(1.08);
-}
-
-.lang-toggle:hover {
-  border-color: var(--color-amber);
-  background: rgba(243, 239, 231, 0.08);
 }
 
 .nav-toggle {
@@ -1420,6 +1404,10 @@ section h2 {
   gap: var(--space-6);
 }
 
+.logo--footer .logo-img {
+  width: 230px;
+}
+
 .social-list--footer a {
   background: rgba(250, 247, 242, 0.1);
 }
@@ -1447,26 +1435,94 @@ section h2 {
   color: rgba(243, 239, 231, 0.55);
 }
 
-.footer-version {
-  font-size: 0.7rem;
-  color: rgba(243, 239, 231, 0.35);
+.footer-credit {
+  margin-block-start: var(--space-6);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid rgba(250, 247, 242, 0.12);
+  text-align: center;
+  font-size: 0.8rem;
+  color: rgba(243, 239, 231, 0.55);
+}
+
+.footer-credit p {
+  max-width: none;
+  margin-inline: auto;
+}
+
+.footer-credit a {
+  color: var(--color-ink-on-teal);
   font-family: var(--font-body-en);
-  margin-block-start: var(--space-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-credit a:hover {
+  color: #fff;
+}
+
+.footer-lang {
+  margin-block-start: var(--space-2);
+  font-size: 0.75rem;
+  color: rgba(243, 239, 231, 0.55);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-lang:hover {
+  color: #fff;
+}
+
+/* Shows the other language's name, so it uses that script's font. */
+html[lang="ar"] .footer-lang {
+  font-family: var(--font-body-en);
+}
+
+html[lang="en"] .footer-lang {
+  font-family: var(--font-body-ar);
 }
 
 @media (min-width: 700px) {
+  /* Fixed physical layout in both languages: logo on the left with the
+     social icons under it, fine print on the right. */
   .footer-inner {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "logo  text"
+      "social text";
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
+    column-gap: var(--space-6);
+    row-gap: var(--space-4);
+    direction: ltr;
+  }
+
+  .footer-inner > .logo--footer {
+    grid-area: logo;
+    justify-self: start;
+    align-self: end;
+  }
+
+  .footer-inner > .social-list--footer {
+    grid-area: social;
+    justify-self: start;
+    align-self: start;
   }
 
   .footer-fine-print {
+    grid-area: text;
+    justify-self: end;
     border-block-start: 0;
     padding-block-start: 0;
     width: auto;
-    text-align: end;
+    text-align: right;
+  }
+
+  html[dir="rtl"] .footer-fine-print {
+    direction: rtl;
+  }
+
+  .footer-fine-print > * {
+    margin-left: auto;
   }
 }
 

@@ -5,7 +5,7 @@ import SocialList from "./SocialList";
 
 /** `onHome` keeps the logo as an in-page #top link. */
 export default function SiteFooter({ onHome = false }) {
-  const { t } = useLang();
+  const { lang, setLang, t } = useLang();
 
   return (
     <footer className="site-footer">
@@ -21,8 +21,19 @@ export default function SiteFooter({ onHome = false }) {
           <h3 className="footer-ip-heading">{t("footer.ipHeading")}</h3>
           <p className="footer-ip-text">{t("footer.ipText")}</p>
           <p className="footer-copyright">{t("footer.copyright")}</p>
-          <p className="footer-version">v0.1</p>
         </div>
+      </div>
+
+      <div className="container footer-credit">
+        <p>
+          {t("footer.credit")}{" "}
+          <a href="https://designsnock.com" target="_blank" rel="noopener noreferrer" dir="ltr">
+            Design&apos;s Nock
+          </a>
+        </p>
+        <button className="footer-lang" type="button" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>
+          {t("nav.langToggle")}
+        </button>
       </div>
     </footer>
   );
