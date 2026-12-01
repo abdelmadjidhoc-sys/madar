@@ -1,6 +1,6 @@
 /**
  * PATCH /api/admin/coverages/:id
- *   { action: "update", ...fields }                     مسؤول / CEO: edit details and team
+ *   { action: "update", ...fields }                     مسؤول قسم / مؤسس: edit details and team
  *   { action: "status", status, note?, deliverableUrl? } move to another status (see allowedNextStatuses)
  *   { action: "link", deliverableUrl }                  admins or the assigned editor: set/clear the edit link
  * Every rule is enforced here on the server; the buttons in the UI only mirror it.

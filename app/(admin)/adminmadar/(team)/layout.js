@@ -3,6 +3,7 @@ import MemberShell from "@/components/admin/MemberShell";
 import TeamHeader from "@/components/admin/TeamHeader";
 import { countOpenRequests } from "@/lib/coverageRequests";
 import { currentMember } from "@/lib/session";
+import { getPool } from "@/lib/db";
 import { ROLE_LABELS, canSeeRequests, isAdminRole, isMemberOrAbove } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,8 @@ export default async function TeamLayout({ children }) {
 
   // New coverage requests (not yet turned into a coverage), shown on the nav link.
   const openCoverageRequests = isAdminRole(member.role) ? await countOpenRequests() : 0;
+  // New accounts waiting for a role (زائر), shown on the members link.
+  const pendingMembers = isAdminRole(member.role) ? await countPendingMembers() : 0;
 
   return (
     <>
@@ -33,8 +36,16 @@ export default async function TeamLayout({ children }) {
         isAdmin={isAdminRole(member.role)}
         showRequests={canSeeRequests(member.role)}
         openCoverageRequests={openCoverageRequests}
+        pendingMembers={pendingMembers}
       />
       {children}
     </>
   );
+}
+
+async function countPendingMembers() {
+  const { rows } = await getPool().query(
+    "SELECT count(*)::int AS n FROM members WHERE role = 'visitor' AND is_active = true"
+  );
+  return rows[0].n;
 }

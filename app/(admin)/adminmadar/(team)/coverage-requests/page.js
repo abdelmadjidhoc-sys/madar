@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/session";
 
 export const metadata = { title: "طلبات التغطية | مدار" };
 
-/** Coordination forms sent by clients through /coverage-form (مسؤول and above). */
+/** Coordination forms sent by clients through /coverage-form (مسؤول قسم and above). */
 export default async function CoverageRequestsPage() {
   await requireAdmin();
   const requests = await listRequests();

@@ -1,5 +1,5 @@
 /**
- * /api/admin/coverage-requests/:id   (مسؤول and above)
+ * /api/admin/coverage-requests/:id   (مسؤول قسم and above)
  *   GET  ?logo   downloads the logo the client attached to the coordination form
  *   DELETE       removes the request (a coverage created from it stays)
  */

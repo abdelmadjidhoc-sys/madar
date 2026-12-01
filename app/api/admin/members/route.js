@@ -1,14 +1,17 @@
 /**
  * PATCH /api/admin/members  { id, role?, isActive? }
- * Changes a member's role or active state (مسؤول and above).
+ * Changes a member's role or active state (مسؤول قسم and above).
  *  - Nobody can edit an account ranked above their own, or give a role above their own
  *    (so only the system admin can touch the admin, only CEO/admin can touch the CEO).
  *  - The last active system admin can't be demoted or deactivated.
  *  - Nobody can deactivate their own account.
+ * A زائر promoted to عضو or above gets a "your account is active" email.
  */
 import { authorize } from "@/lib/auth";
 import { getPool } from "@/lib/db";
-import { ROLES, canManageRole, isAdminRole } from "@/lib/roles";
+import { ROLES, canManageRole, isAdminRole, isMemberOrAbove } from "@/lib/roles";
+import { notifyRoleApproved } from "@/lib/notifications";
+import { siteOrigin } from "@/lib/siteOrigin";
 
 const fail = (error, status = 400) => Response.json({ ok: false, error }, { status });
 
@@ -19,6 +22,7 @@ export async function PATCH(request) {
   const body = await request.json().catch(() => ({}));
   if (!Number.isInteger(body.id)) return fail("عضو غير معروف");
 
+  let approved = null;
   const client = await getPool().connect();
   try {
     await client.query("BEGIN");
@@ -88,7 +92,9 @@ export async function PATCH(request) {
       target.id,
     ]);
     await client.query("COMMIT");
-    return Response.json({ ok: true });
+    if (target.role === "visitor" && changes.role && isMemberOrAbove(changes.role)) {
+      approved = { memberId: target.id, role: changes.role };
+    }
   } catch (e) {
     await client.query("ROLLBACK").catch(() => {});
     console.error("update member failed", e);
@@ -96,4 +102,8 @@ export async function PATCH(request) {
   } finally {
     client.release();
   }
+
+  // After the connection is released (the pool holds a single connection).
+  if (approved) await notifyRoleApproved({ ...approved, origin: siteOrigin(request) });
+  return Response.json({ ok: true });
 }

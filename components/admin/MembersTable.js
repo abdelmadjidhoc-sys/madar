@@ -60,28 +60,46 @@ export default function MembersTable({ initialMembers, actorId, actorRole }) {
       {visible.length === 0 ? (
         <p className="team-empty">لا يوجد أعضاء مطابقون.</p>
       ) : (
-        <div className="member-list">
+        <div className="member-list" role="list">
+          <div className="member-head" aria-hidden="true">
+            <span>العضو</span>
+            <span>آخر دخول</span>
+            <span>الصلاحية</span>
+            <span>الحالة</span>
+          </div>
           {visible.map((member) => {
             const locked = !canManageRole(actorRole, member.role);
             const disabled = locked || busyId === member.id;
             const message = messages[member.id];
             return (
-              <article className={"member-card" + (member.isActive ? "" : " is-inactive")} key={member.id}>
+              <article className={"member-card" + (member.isActive ? "" : " is-inactive")} key={member.id} role="listitem">
                 <div className="member-info">
-                  <h3>
-                    {member.fullName}
-                    {member.id === actorId && <span className="member-you"> (أنت)</span>}
-                  </h3>
-                  <p dir="ltr" className="member-email">
-                    {member.email}
-                  </p>
-                  <p className="member-meta">
-                    {member.lastLogin ? "آخر دخول: " + member.lastLogin : "لم يسجّل الدخول بعد"}
-                  </p>
+                  <span className="member-avatar" aria-hidden="true">
+                    {member.fullName.trim().charAt(0)}
+                  </span>
+                  <div className="member-names">
+                    <h3>
+                      {member.fullName}
+                      {member.id === actorId && <span className="member-you"> (أنت)</span>}
+                    </h3>
+                    <p className="member-email">
+                      <span dir="ltr">{member.email}</span>
+                    </p>
+                  </div>
                 </div>
+                <p className="member-meta">
+                  {member.lastLogin ? (
+                    <>
+                      <span className="member-meta-label">آخر دخول: </span>
+                      {member.lastLogin}
+                    </>
+                  ) : (
+                    "لم يسجّل الدخول بعد"
+                  )}
+                </p>
 
                 <div className="member-controls">
-                  <label className="team-field">
+                  <label className="member-role">
                     <span>الصلاحية</span>
                     <select
                       className="team-input"
@@ -104,13 +122,15 @@ export default function MembersTable({ initialMembers, actorId, actorRole }) {
                       disabled={disabled || member.id === actorId}
                       onChange={(event) => save(member, { isActive: event.target.checked })}
                     />
-                    الحساب مفعّل
+                    مفعّل
                   </label>
                 </div>
 
-                <p className={"member-message" + (message?.error ? " is-error" : "")} role="status">
-                  {locked ? "لا يمكنك تعديل حساب بصلاحية أعلى من صلاحيتك" : message?.text}
-                </p>
+                {(locked || message?.text) && (
+                  <p className={"member-message" + (message?.error ? " is-error" : "")} role="status">
+                    {locked ? "لا يمكنك تعديل حساب بصلاحية أعلى من صلاحيتك" : message.text}
+                  </p>
+                )}
               </article>
             );
           })}

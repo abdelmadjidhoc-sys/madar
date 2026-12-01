@@ -4,7 +4,7 @@ import { useState } from "react";
 import { TYPES, TYPE_LABELS, toQatarInput } from "@/lib/coverageMeta";
 
 /**
- * Create / edit a coverage (مسؤول and above). `people` = assignable members
+ * Create / edit a coverage (مسؤول قسم and above). `people` = assignable members
  * (عضو and above); every one of them can be picked as photographer or editor.
  * `prefill` (new coverages only) comes from a coverage request: its fields fill
  * the form and `requestId` links the request to the coverage that gets created.
