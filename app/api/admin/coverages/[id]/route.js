@@ -4,14 +4,15 @@
  *   { action: "status", status, note?, deliverableUrl? } move to another status (see allowedNextStatuses)
  *   { action: "link", deliverableUrl }                  admins or the assigned editor: set/clear the edit link
  * Every rule is enforced here on the server; the buttons in the UI only mirror it.
+ * The system admin is emailed about every change (unless they made it).
  */
 import { authorize } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { isAdminRole, isMemberOrAbove } from "@/lib/roles";
-import { STATUSES, STATUS_LABELS, allowedNextStatuses, canEditLink } from "@/lib/coverageMeta";
+import { KIND_LABELS, STATUSES, STATUS_LABELS, allowedNextStatuses, canEditLink } from "@/lib/coverageMeta";
 import { autoStatus, parseCoverageInput } from "@/lib/coverageInput";
 import { cleanUrl, getCoverage, logActivity, setAssignments } from "@/lib/coverages";
-import { notifyNewAssignments } from "@/lib/notifications";
+import { notifyAdmin, notifyNewAssignments } from "@/lib/notifications";
 import { siteOrigin } from "@/lib/siteOrigin";
 
 const fail = (error, status = 400) => Response.json({ ok: false, error }, { status });
@@ -25,6 +26,7 @@ export async function PATCH(request, { params }) {
 
   let response;
   let teamBefore = null;
+  let before = null;
   const client = await getPool().connect();
   try {
     await client.query("BEGIN");
@@ -43,6 +45,7 @@ export async function PATCH(request, { params }) {
 
     if (response.ok) {
       await client.query("COMMIT");
+      before = coverage;
       if (body.action === "update") teamBefore = coverage.team;
     } else {
       await client.query("ROLLBACK");
@@ -55,19 +58,60 @@ export async function PATCH(request, { params }) {
     client.release();
   }
 
-  // Email the people newly added to the team (after the connection is released:
-  // the pool holds a single connection). A failure here never fails the request.
-  if (teamBefore) {
+  // Email the people newly added to the team, then the system admin (after the
+  // connection is released: the pool holds a single connection). A failure here
+  // never fails the request.
+  if (before) {
     try {
       const updated = await getCoverage(id);
       if (updated) {
-        await notifyNewAssignments({ coverage: updated, previousTeam: teamBefore, actorId: member.id, origin: siteOrigin(request) });
+        const origin = siteOrigin(request);
+        if (teamBefore) {
+          await notifyNewAssignments({ coverage: updated, previousTeam: teamBefore, actorId: member.id, origin });
+        }
+        await notifyAdmin({ ...adminNotice(body, before, updated, member), actorId: member.id, origin });
       }
     } catch (e) {
-      console.error("assignment emails failed", e);
+      console.error("coverage change emails failed", e);
     }
   }
   return response;
+}
+
+/** The system admin's email about a coverage change. */
+function adminNotice(body, before, after, member) {
+  const action = body.action;
+  const rows = [["التغطية", after.title]];
+  let subject = "تعديل على تغطية: " + after.title;
+  let title = "عُدّلت تغطية";
+  // An admin newly put on the team just got the assignment email: don't send a second one.
+  const skipIds = [];
+
+  if (action === "status") {
+    subject = "تغيير حالة تغطية: " + after.title;
+    title = "تغيّرت حالة تغطية";
+    rows.push(["الحالة", STATUS_LABELS[before.status] + " ← " + STATUS_LABELS[after.status]]);
+    if (after.deliverableUrl !== before.deliverableUrl) rows.push(["رابط المونتاج", after.deliverableUrl || "حُذف"]);
+    const note = typeof body.note === "string" ? body.note.trim().slice(0, 500) : "";
+    if (note) rows.push(["ملاحظة", note]);
+  } else if (action === "link") {
+    subject = "رابط مونتاج لتغطية: " + after.title;
+    title = "تغيّر رابط المونتاج لتغطية";
+    rows.push(["رابط المونتاج", after.deliverableUrl || "حُذف"]);
+  } else {
+    const key = (p) => p.kind + ":" + p.memberId;
+    const was = new Set(before.team.map(key));
+    const now = new Set(after.team.map(key));
+    const added = after.team.filter((p) => !was.has(key(p)));
+    const removed = before.team.filter((p) => !now.has(key(p)));
+    const describe = (people) => people.map((p) => p.name + " (" + KIND_LABELS[p.kind] + ")").join("، ");
+    if (added.length) rows.push(["أُضيف للفريق", describe(added)]);
+    if (removed.length) rows.push(["أُزيل من الفريق", describe(removed)]);
+    if (after.status !== before.status) rows.push(["الحالة", STATUS_LABELS[before.status] + " ← " + STATUS_LABELS[after.status]]);
+    skipIds.push(...added.map((p) => p.memberId));
+  }
+  rows.push(["بواسطة", member.full_name]);
+  return { subject, title, rows, skipIds, path: "/adminmadar/coverages/" + after.id };
 }
 
 async function update(client, member, coverage, body) {

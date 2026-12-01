@@ -11,7 +11,10 @@
  * Admin only: requires the session cookie from /api/admin/login (lib/auth.js).
  */
 import { getPool } from "@/lib/db";
-import { rejectUnlessRequestsAccess } from "@/lib/auth";
+import { authorize, rejectUnlessRequestsAccess } from "@/lib/auth";
+import { canSeeRequests } from "@/lib/roles";
+import { notifyAdmin } from "@/lib/notifications";
+import { siteOrigin } from "@/lib/siteOrigin";
 
 // Every column except the CV bytes.
 const DETAIL_COLUMNS = `id, full_name, phone, email, age, organization, instagram,
@@ -74,7 +77,7 @@ export async function GET(request) {
 }
 
 export async function DELETE(request) {
-  const denied = await rejectUnlessRequestsAccess(request);
+  const { member, denied } = await authorize(request, canSeeRequests);
   if (denied) return denied;
 
   const id = Number(new URL(request.url).searchParams.get("id"));
@@ -83,10 +86,18 @@ export async function DELETE(request) {
   }
 
   try {
-    const { rowCount } = await getPool().query(`DELETE FROM join_applications WHERE id = $1`, [id]);
-    if (!rowCount) {
+    const { rows } = await getPool().query(`DELETE FROM join_applications WHERE id = $1 RETURNING full_name`, [id]);
+    if (!rows.length) {
       return Response.json({ ok: false, error: "Not found" }, { status: 404 });
     }
+    await notifyAdmin({
+      subject: "حُذف طلب انضمام: " + rows[0].full_name,
+      title: "حُذف طلب انضمام",
+      rows: [["المتقدّم", rows[0].full_name], ["بواسطة", member.full_name]],
+      path: "/adminmadar/requests",
+      actorId: member.id,
+      origin: siteOrigin(request),
+    });
     return Response.json({ ok: true });
   } catch (err) {
     console.error("admin application delete failed", err);
