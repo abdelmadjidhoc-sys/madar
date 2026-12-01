@@ -8,6 +8,7 @@ const LINKS = [
   ["/", "nav.home"],
   ["/about", "nav.about"],
   ["/news", "nav.news"],
+  ["/articles", "nav.articles"],
   ["/contact", "nav.contact"],
 ];
 
@@ -51,7 +52,7 @@ export default function SiteHeader({ onHome = false }) {
     <ul>
       {LINKS.map(([href, key]) => (
         <li key={href}>
-          <a href={href} aria-current={pathname === href ? "page" : undefined} onClick={onClick}>
+          <a href={href} aria-current={pathname === href || (href !== "/" && pathname.startsWith(href + "/")) ? "page" : undefined} onClick={onClick}>
             {t(key)}
           </a>
         </li>
