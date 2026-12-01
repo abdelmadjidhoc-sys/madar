@@ -6,11 +6,12 @@
  *  - The last active system admin can't be demoted or deactivated.
  *  - Nobody can deactivate their own account.
  * A زائر promoted to عضو or above gets a "your account is active" email.
+ * The system admin is told about every change (unless they made it).
  */
 import { authorize } from "@/lib/auth";
 import { getPool } from "@/lib/db";
-import { ROLES, canManageRole, isAdminRole, isMemberOrAbove } from "@/lib/roles";
-import { notifyRoleApproved } from "@/lib/notifications";
+import { ROLES, ROLE_LABELS, canManageRole, isAdminRole, isMemberOrAbove } from "@/lib/roles";
+import { notifyAdmin, notifyRoleApproved } from "@/lib/notifications";
 import { siteOrigin } from "@/lib/siteOrigin";
 
 const fail = (error, status = 400) => Response.json({ ok: false, error }, { status });
@@ -23,11 +24,12 @@ export async function PATCH(request) {
   if (!Number.isInteger(body.id)) return fail("عضو غير معروف");
 
   let approved = null;
+  let notice = null;
   const client = await getPool().connect();
   try {
     await client.query("BEGIN");
     const found = await client.query(
-      "SELECT id, role, is_active FROM members WHERE id = $1 FOR UPDATE",
+      "SELECT id, role, is_active, full_name, email FROM members WHERE id = $1 FOR UPDATE",
       [body.id]
     );
     const target = found.rows[0];
@@ -92,6 +94,14 @@ export async function PATCH(request) {
       target.id,
     ]);
     await client.query("COMMIT");
+    const rows = [
+      ["العضو", target.full_name],
+      ["البريد", target.email],
+      changes.role !== undefined && changes.role !== target.role && ["الصلاحية", ROLE_LABELS[target.role] + " ← " + ROLE_LABELS[changes.role]],
+      changes.is_active !== undefined && changes.is_active !== target.is_active && ["الحساب", changes.is_active ? "مفعّل" : "موقوف"],
+      ["بواسطة", actor.full_name],
+    ].filter(Boolean);
+    if (rows.length > 3) notice = rows;
     if (target.role === "visitor" && changes.role && isMemberOrAbove(changes.role)) {
       approved = { memberId: target.id, role: changes.role };
     }
@@ -105,5 +115,15 @@ export async function PATCH(request) {
 
   // After the connection is released (the pool holds a single connection).
   if (approved) await notifyRoleApproved({ ...approved, origin: siteOrigin(request) });
+  if (notice) {
+    await notifyAdmin({
+      subject: "تغيير في حساب عضو: " + notice[0][1],
+      title: "تغيّرت صلاحية أو حالة حساب عضو",
+      rows: notice,
+      path: "/adminmadar/members",
+      actorId: actor.id,
+      origin: siteOrigin(request),
+    });
+  }
   return Response.json({ ok: true });
 }

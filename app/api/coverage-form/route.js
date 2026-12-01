@@ -7,7 +7,9 @@
  * and is stored as BYTEA.
  */
 import { getPool } from "@/lib/db";
-import { fromQatarInput } from "@/lib/coverageMeta";
+import { formatDateTime, fromQatarInput } from "@/lib/coverageMeta";
+import { notifyAdmin } from "@/lib/notifications";
+import { siteOrigin } from "@/lib/siteOrigin";
 import { clientIp, tooManyAttempts } from "@/lib/rateLimit";
 
 const LOGO_MIME_TYPES = ["image/png", "image/jpeg", "image/svg+xml", "image/webp", "application/pdf"];
@@ -87,13 +89,15 @@ export async function POST(request) {
     return fail("Missing or invalid fields");
   }
 
+  let requestId;
   try {
-    await getPool().query(
+    const { rows } = await getPool().query(
       `INSERT INTO coverage_requests
          (event_name, organization, starts_at, location, main_goal, youth_message, organizer_name,
           organizer_phone, key_figures, interviewees, collab, instagram, include_logo,
           logo_filename, logo_mime_type, logo_data, remarks, accepted_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,now())`,
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,now())
+       RETURNING id`,
       [
         eventName,
         organization,
@@ -114,9 +118,25 @@ export async function POST(request) {
         remarks,
       ]
     );
-    return Response.json({ ok: true });
+    requestId = rows[0].id;
   } catch (err) {
     console.error("coverage request insert failed", err);
     return fail("Server error", 500);
   }
+
+  // Never throws: the request is already saved.
+  await notifyAdmin({
+    subject: "طلب تغطية جديد: " + eventName,
+    title: "طلب تغطية جديد من نموذج التنسيق",
+    rows: [
+      ["الفعالية", eventName],
+      ["الجهة", organization],
+      ["الموعد", formatDateTime(startsAt) + " (بتوقيت قطر)"],
+      ["المكان", location],
+      ["المنسق", organizerName + " · " + organizerPhone],
+    ],
+    path: "/adminmadar/coverage-requests/" + requestId,
+    origin: siteOrigin(request),
+  });
+  return Response.json({ ok: true });
 }

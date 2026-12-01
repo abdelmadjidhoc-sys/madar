@@ -7,6 +7,9 @@
  * Run `npm run setup-db` once against a fresh database before using this.
  */
 import { getPool } from "@/lib/db";
+import { notifyAdmin } from "@/lib/notifications";
+import { clientIp, tooManyAttempts } from "@/lib/rateLimit";
+import { siteOrigin } from "@/lib/siteOrigin";
 
 const AGE_RANGES = ["15-17", "18-21", "22-25", "26-31"];
 const STATUSES = ["school_student", "university_student", "employed", "job_seeker", "other"];
@@ -20,6 +23,11 @@ function clean(value, maxLength) {
 }
 
 export async function POST(request) {
+  // Each message emails the system admin: keep a brake on floods.
+  if (tooManyAttempts("contact:" + clientIp(request), 10, 60 * 60 * 1000)) {
+    return Response.json({ ok: false, error: "Too many attempts" }, { status: 429 });
+  }
+
   const body = await request.json().catch(() => ({}));
 
   // Honeypot: a hidden field real visitors never fill in.
@@ -66,9 +74,24 @@ export async function POST(request) {
         consultationMethod,
       ]
     );
-    return Response.json({ ok: true });
   } catch (err) {
     console.error("contact insert failed", err);
     return Response.json({ ok: false, error: "Server error" }, { status: 500 });
   }
+
+  // Never throws: the message is already saved.
+  await notifyAdmin({
+    subject: "رسالة تواصل جديدة: " + fullName,
+    title: "رسالة جديدة من نموذج التواصل",
+    rows: [
+      ["الاسم", fullName],
+      ["الهاتف", phone],
+      ["البريد", email],
+      ["المجال", guidanceField],
+      ["التحدي الرئيسي", mainChallenge],
+    ],
+    path: "/adminmadar/requests",
+    origin: siteOrigin(request),
+  });
+  return Response.json({ ok: true });
 }

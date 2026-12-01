@@ -6,6 +6,8 @@
 import { authorize } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { isAdminRole } from "@/lib/roles";
+import { notifyAdmin } from "@/lib/notifications";
+import { siteOrigin } from "@/lib/siteOrigin";
 
 async function requestId(params) {
   const id = Number((await params).id);
@@ -38,15 +40,26 @@ export async function GET(request, { params }) {
 }
 
 export async function DELETE(request, { params }) {
-  const { denied } = await authorize(request, isAdminRole);
+  const { member, denied } = await authorize(request, isAdminRole);
   if (denied) return denied;
 
   const id = await requestId(params);
   if (!id) return Response.json({ ok: false, error: "الطلب غير موجود" }, { status: 404 });
 
   try {
-    const { rowCount } = await getPool().query("DELETE FROM coverage_requests WHERE id = $1", [id]);
-    if (!rowCount) return Response.json({ ok: false, error: "الطلب غير موجود" }, { status: 404 });
+    const { rows } = await getPool().query(
+      "DELETE FROM coverage_requests WHERE id = $1 RETURNING event_name, organization",
+      [id]
+    );
+    if (!rows.length) return Response.json({ ok: false, error: "الطلب غير موجود" }, { status: 404 });
+    await notifyAdmin({
+      subject: "حُذف طلب تغطية: " + rows[0].event_name,
+      title: "حُذف طلب تغطية",
+      rows: [["الفعالية", rows[0].event_name], ["الجهة", rows[0].organization], ["بواسطة", member.full_name]],
+      path: "/adminmadar/coverage-requests",
+      actorId: member.id,
+      origin: siteOrigin(request),
+    });
     return Response.json({ ok: true });
   } catch (e) {
     console.error("delete coverage request failed", e);

@@ -8,6 +8,9 @@
  * once to create the join_applications table.
  */
 import { getPool } from "@/lib/db";
+import { DEPARTMENT_LABELS, notifyAdmin } from "@/lib/notifications";
+import { clientIp, tooManyAttempts } from "@/lib/rateLimit";
+import { siteOrigin } from "@/lib/siteOrigin";
 
 const HEARD_FROM = ["instagram", "tiktok", "youtube", "whatsapp_aflak", "friend", "madar_event", "other"];
 const DEPARTMENTS = ["media_coverage", "opportunities", "pr_partnerships", "events"];
@@ -33,6 +36,11 @@ function pick(value, allowed) {
 }
 
 export async function POST(request) {
+  // Each application emails the system admin: keep a brake on floods.
+  if (tooManyAttempts("join:" + clientIp(request), 10, 60 * 60 * 1000)) {
+    return Response.json({ ok: false, error: "Too many attempts" }, { status: 429 });
+  }
+
   const body = await request.json().catch(() => ({}));
 
   // Honeypot: a hidden field real visitors never fill in.
@@ -114,9 +122,25 @@ export async function POST(request) {
         cvData,
       ]
     );
-    return Response.json({ ok: true });
   } catch (err) {
     console.error("join insert failed", err);
     return Response.json({ ok: false, error: "Server error" }, { status: 500 });
   }
+
+  // Never throws: the application is already saved.
+  await notifyAdmin({
+    subject: "طلب انضمام جديد: " + fullName,
+    title: "طلب انضمام جديد إلى فريق مدار",
+    rows: [
+      ["الاسم", fullName],
+      ["القسم", DEPARTMENT_LABELS[department] || department],
+      ["العمر", age],
+      ["الهاتف", phone],
+      ["البريد", email],
+      ["الجهة", organization],
+    ],
+    path: "/adminmadar/requests",
+    origin: siteOrigin(request),
+  });
+  return Response.json({ ok: true });
 }
