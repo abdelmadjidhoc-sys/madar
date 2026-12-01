@@ -2,12 +2,15 @@
  * POST /api/admin/signup  { fullName, email, password }
  * Creates a member with the role "visitor" (no access to club data) and logs
  * them in. A مسؤول or the CEO promotes them later from the members page.
+ * The person gets a "we're reviewing your account" email; مسؤول and above get an alert.
  */
 import { cookies } from "next/headers";
 import { getPool } from "@/lib/db";
 import { SESSION_COOKIE, createSessionToken, sessionCookieOptions } from "@/lib/auth";
 import { hashPassword } from "@/lib/password";
 import { clientIp, tooManyAttempts } from "@/lib/rateLimit";
+import { notifySignup } from "@/lib/notifications";
+import { siteOrigin } from "@/lib/siteOrigin";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -43,6 +46,7 @@ export async function POST(request) {
 
   const store = await cookies();
   store.set(SESSION_COOKIE, createSessionToken(id), sessionCookieOptions());
+  await notifySignup({ member: { id, fullName, email }, origin: siteOrigin(request) });
   return Response.json({ ok: true });
 }
 

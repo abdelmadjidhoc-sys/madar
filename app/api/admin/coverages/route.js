@@ -1,13 +1,14 @@
 /**
  * POST /api/admin/coverages — create a coverage and its team (مسؤول and above).
- * Everyone put on the team gets a "you've been assigned" email (lib/notifications.js).
+ * Everyone put on the team gets a "you've been assigned" email, and every other
+ * active member gets a "new coverage" email (lib/notifications.js).
  */
 import { authorize } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { isAdminRole } from "@/lib/roles";
 import { autoStatus, parseCoverageInput } from "@/lib/coverageInput";
 import { getCoverage, logActivity, setAssignments } from "@/lib/coverages";
-import { notifyNewAssignments } from "@/lib/notifications";
+import { notifyNewAssignments, notifyNewCoverage } from "@/lib/notifications";
 import { siteOrigin } from "@/lib/siteOrigin";
 
 const fail = (error, status = 400) => Response.json({ ok: false, error }, { status });
@@ -76,11 +77,14 @@ export async function POST(request) {
   return Response.json({ ok: true, id: createdId });
 }
 
-/** "You've been assigned" emails; a failure here never fails the request. */
+/** "You've been assigned" and "new coverage" emails; a failure here never fails the request. */
 async function emailTeam(request, id, actorId) {
   try {
     const coverage = await getCoverage(id);
-    if (coverage) await notifyNewAssignments({ coverage, actorId, origin: siteOrigin(request) });
+    if (!coverage) return;
+    const origin = siteOrigin(request);
+    await notifyNewAssignments({ coverage, actorId, origin });
+    await notifyNewCoverage({ coverage, actorId, origin });
   } catch (e) {
     console.error("assignment emails failed", e);
   }
