@@ -1,6 +1,6 @@
 /**
  * PATCH /api/admin/members  { id, role?, isActive? }
- * Changes a member's role or active state (مسؤول and above).
+ * Changes a member's role or active state (مسؤول قسم and above).
  *  - Nobody can edit an account ranked above their own, or give a role above their own
  *    (so only the system admin can touch the admin, only CEO/admin can touch the CEO).
  *  - The last active system admin can't be demoted or deactivated.

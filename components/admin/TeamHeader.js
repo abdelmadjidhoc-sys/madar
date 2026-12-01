@@ -4,14 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /** Top bar of the team backend: logo, navigation (by role), name and logout. */
-export default function TeamHeader({ name, roleLabel, isAdmin, showRequests, openCoverageRequests = 0 }) {
+export default function TeamHeader({ name, roleLabel, isAdmin, showRequests, openCoverageRequests = 0, pendingMembers = 0 }) {
   const pathname = usePathname();
 
   const links = [
     ["/adminmadar", "الرئيسية", true],
     ["/adminmadar/coverages", "التغطيات", false],
-    ...(isAdmin ? [["/adminmadar/coverage-requests", "طلبات التغطية", false, openCoverageRequests]] : []),
-    ...(isAdmin ? [["/adminmadar/members", "الأعضاء", false]] : []),
+    ...(isAdmin ? [["/adminmadar/coverage-requests", "طلبات التغطية", false, openCoverageRequests, " طلب جديد"]] : []),
+    ...(isAdmin ? [["/adminmadar/members", "الأعضاء", false, pendingMembers, " حساب بانتظار تحديد الصلاحية"]] : []),
     ...(showRequests ? [["/adminmadar/requests", "الطلبات والرسائل", false]] : []),
     ["/adminmadar/account", "حسابي", false],
   ];
@@ -34,11 +34,11 @@ export default function TeamHeader({ name, roleLabel, isAdmin, showRequests, ope
         </a>
 
         <nav className="team-nav" aria-label="التنقل الرئيسي">
-          {links.map(([href, label, exact, count]) => (
+          {links.map(([href, label, exact, count, countLabel]) => (
             <Link key={href} href={href} aria-current={isCurrent(href, exact) ? "page" : undefined}>
               {label}
               {count > 0 && (
-                <span className="team-nav-count" aria-label={count + " طلب جديد"}>
+                <span className="team-nav-count" aria-label={count + countLabel}>
                   {count}
                 </span>
               )}

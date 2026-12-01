@@ -359,6 +359,39 @@
   box-sizing: border-box;
 }
 
+/* Dropdowns: our own teal chevron instead of the browser's, with even padding.
+   In RTL the chevron sits on the left (the end of the line). */
+select.team-input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: 2.4rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230e5c68' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 12px 8px;
+  background-position: left 0.9rem center;
+  cursor: pointer;
+}
+
+[dir="ltr"] select.team-input {
+  background-position: right 0.9rem center;
+}
+
+select.team-input:hover:not(:disabled) {
+  border-color: rgba(14, 92, 104, 0.45);
+}
+
+select.team-input:focus-visible {
+  outline: none;
+  border-color: var(--admin-teal);
+  box-shadow: 0 0 0 3px rgba(14, 92, 104, 0.15);
+}
+
+select.team-input:disabled {
+  cursor: not-allowed;
+  background-color: rgba(28, 26, 23, 0.04);
+  opacity: 0.7;
+}
+
 textarea.team-input {
   width: 100%;
   resize: vertical;
@@ -411,6 +444,12 @@ textarea.team-input {
   flex-wrap: wrap;
   gap: 0.5rem 1.25rem;
   margin-top: 0.25rem;
+}
+
+.team-check input[type="checkbox"] {
+  accent-color: var(--admin-teal);
+  width: 17px;
+  height: 17px;
 }
 
 .team-check {
@@ -540,31 +579,79 @@ textarea.team-input {
   color: rgba(28, 26, 23, 0.55);
 }
 
-/* ---------- Members ---------- */
+/* ---------- Members ----------
+   One panel, one aligned row per member: member | last login | role | active.
+   Below 760px each row stacks: member on top, role and active underneath. */
 .member-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  --member-cols: minmax(0, 2.2fr) minmax(0, 1fr) 170px 90px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(14, 92, 104, 0.07);
+  overflow: hidden;
 }
 
+.member-head,
 .member-card {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) 2fr;
-  gap: 0.5rem 1.5rem;
-  align-items: start;
-  padding: 1rem 1.25rem;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 2px 12px rgba(14, 92, 104, 0.07);
+  grid-template-columns: var(--member-cols);
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  padding: 0.7rem 1.25rem;
+}
+
+.member-head {
+  padding-block: 0.6rem;
+  background: rgba(14, 92, 104, 0.06);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(28, 26, 23, 0.6);
+}
+
+.member-card + .member-card,
+.member-head + .member-card {
+  border-top: 1px solid rgba(28, 26, 23, 0.08);
 }
 
 .member-card.is-inactive {
-  opacity: 0.6;
+  background: rgba(28, 26, 23, 0.025);
+}
+
+.member-card.is-inactive .member-info,
+.member-card.is-inactive .member-meta {
+  opacity: 0.55;
+}
+
+.member-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.member-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(14, 92, 104, 0.1);
+  color: var(--admin-teal);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.member-names {
+  min-width: 0;
 }
 
 .member-info h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .member-you {
@@ -574,30 +661,84 @@ textarea.team-input {
 
 .member-email,
 .member-meta {
-  margin: 0.2rem 0 0;
-  font-size: 0.82rem;
-  color: rgba(28, 26, 23, 0.65);
-  text-align: start;
-  overflow-wrap: anywhere;
+  margin: 0;
+  font-size: 0.8rem;
+  color: rgba(28, 26, 23, 0.6);
+}
+
+.member-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-meta-label {
+  display: none;
 }
 
 .member-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.75rem 1.25rem;
+  display: contents;
+}
+
+.member-role > span {
+  /* The column heading says it; the label stays for screen readers. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.member-role .team-input {
+  width: 100%;
+  height: 36px;
+  padding-block: 0;
+  padding-inline-start: 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.member-card .team-check {
+  font-size: 0.88rem;
+  white-space: nowrap;
 }
 
 .member-message {
   grid-column: 1 / -1;
   margin: 0;
-  min-height: 1.1em;
   font-size: 0.82rem;
   color: var(--admin-teal);
 }
 
 .member-message.is-error {
   color: var(--admin-maroon);
+}
+
+@media (max-width: 760px) {
+  .member-head {
+    display: none;
+  }
+
+  .member-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.6rem 1rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .member-info,
+  .member-meta {
+    grid-column: 1 / -1;
+  }
+
+  .member-meta {
+    margin-top: -0.35rem;
+    padding-inline-start: calc(36px + 0.75rem);
+  }
+
+  .member-meta-label {
+    display: inline;
+  }
 }
 
 /* ---------- Calendar ---------- */
@@ -705,10 +846,6 @@ textarea.team-input {
 
   .coverage-row-side {
     justify-content: flex-start;
-  }
-
-  .member-card {
-    grid-template-columns: 1fr;
   }
 
   .calendar-cell {

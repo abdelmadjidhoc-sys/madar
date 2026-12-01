@@ -1,5 +1,5 @@
 /**
- * POST /api/admin/coverages — create a coverage and its team (مسؤول and above).
+ * POST /api/admin/coverages — create a coverage and its team (مسؤول قسم and above).
  * Everyone put on the team gets a "you've been assigned" email, and every other
  * active member gets a "new coverage" email (lib/notifications.js).
  */

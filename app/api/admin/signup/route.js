@@ -1,8 +1,8 @@
 /**
  * POST /api/admin/signup  { fullName, email, password }
  * Creates a member with the role "visitor" (no access to club data) and logs
- * them in. A مسؤول or the CEO promotes them later from the members page.
- * The person gets a "we're reviewing your account" email; مسؤول and above get an alert.
+ * them in. A مسؤول قسم or a مؤسس promotes them later from the members page.
+ * The person gets a "we're reviewing your account" email; مسؤول قسم and above get an alert.
  */
 import { cookies } from "next/headers";
 import { getPool } from "@/lib/db";
