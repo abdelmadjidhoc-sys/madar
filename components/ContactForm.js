@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useLang } from "./LanguageProvider";
+import FormSuccess from "./FormSuccess";
 
 /**
  * Guidance-session request form. Posts to /api/contact
@@ -16,6 +17,8 @@ export default function ContactForm() {
   function handleSubmit(event) {
     event.preventDefault();
     const form = event.currentTarget;
+    // From the first attempt on, missing fields are highlighted (see .was-validated in styles.css).
+    form.classList.add("was-validated");
     if (!form.reportValidity()) return;
 
     const data = new FormData(form);
@@ -61,12 +64,18 @@ export default function ContactForm() {
     error: t("form.errorMessage"),
   }[status];
 
+  const optional = <span className="form-optional">{t("common.optional")}</span>;
+
   const radio = (name, value, labelKey, extra = {}) => (
     <label className="form-choice" key={value}>
       <input type="radio" name={name} value={value} {...extra} />
       <span>{t(labelKey)}</span>
     </label>
   );
+
+  if (status === "success") {
+    return <FormSuccess message={statusText} onReset={() => setStatus(null)} />;
+  }
 
   return (
     <form className="contact-form" noValidate onSubmit={handleSubmit}>
@@ -77,12 +86,12 @@ export default function ContactForm() {
 
       <div className="form-row">
         <label htmlFor="fullName">{t("form.fullNameLabel")}</label>
-        <input type="text" id="fullName" name="fullName" required />
+        <input type="text" id="fullName" name="fullName" autoComplete="name" required />
       </div>
 
       <div className="form-row">
         <label htmlFor="phone">{t("form.phoneLabel")}</label>
-        <input type="tel" id="phone" name="phone" required />
+        <input type="tel" id="phone" name="phone" autoComplete="tel" inputMode="tel" required />
       </div>
 
       <fieldset className="form-row">
@@ -116,29 +125,44 @@ export default function ContactForm() {
       </fieldset>
 
       <div className="form-row">
-        <label htmlFor="email">{t("form.emailLabel")}</label>
-        <input type="email" id="email" name="email" />
+        <label htmlFor="email">
+          <span>{t("form.emailLabel")}</span>
+          {optional}
+        </label>
+        <input type="email" id="email" name="email" autoComplete="email" />
       </div>
 
       <div className="form-row">
-        <label htmlFor="guidanceField">{t("form.guidanceFieldLabel")}</label>
+        <label htmlFor="guidanceField">
+          <span>{t("form.guidanceFieldLabel")}</span>
+          {optional}
+        </label>
         <input type="text" id="guidanceField" name="guidanceField" />
       </div>
 
       <div className="form-row">
-        <label htmlFor="mainChallenge">{t("form.mainChallengeLabel")}</label>
+        <label htmlFor="mainChallenge">
+          <span>{t("form.mainChallengeLabel")}</span>
+          {optional}
+        </label>
         <p className="form-hint">{t("form.mainChallengeHint")}</p>
         <textarea id="mainChallenge" name="mainChallenge" rows={3}></textarea>
       </div>
 
       <div className="form-row">
-        <label htmlFor="desiredOutcome">{t("form.desiredOutcomeLabel")}</label>
+        <label htmlFor="desiredOutcome">
+          <span>{t("form.desiredOutcomeLabel")}</span>
+          {optional}
+        </label>
         <p className="form-hint">{t("form.desiredOutcomeHint")}</p>
         <textarea id="desiredOutcome" name="desiredOutcome" rows={3}></textarea>
       </div>
 
       <fieldset className="form-row">
-        <legend>{t("form.triedBeforeLabel")}</legend>
+        <legend>
+          <span>{t("form.triedBeforeLabel")}</span>
+          {optional}
+        </legend>
         <div className="form-choice-group">
           {radio("triedBefore", "yes", "form.yes")}
           {radio("triedBefore", "no", "form.no")}
@@ -146,7 +170,10 @@ export default function ContactForm() {
       </fieldset>
 
       <fieldset className="form-row">
-        <legend>{t("form.consultationMethodLabel")}</legend>
+        <legend>
+          <span>{t("form.consultationMethodLabel")}</span>
+          {optional}
+        </legend>
         <div className="form-choice-group">
           {radio("consultationMethod", "zoom", "form.zoom")}
           {radio("consultationMethod", "in_person", "form.inPerson")}
@@ -154,16 +181,11 @@ export default function ContactForm() {
       </fieldset>
 
       <button type="submit" className="btn btn--primary" disabled={submitting}>
-        <span>{t("form.submit")}</span>
+        <span>{submitting ? t("form.submitting") : t("form.submit")}</span>
       </button>
 
-      <p
-        className="form-status"
-        role="status"
-        aria-live="polite"
-        data-state={status === "success" || status === "error" ? status : undefined}
-      >
-        {statusText}
+      <p className="form-status" role="alert" data-state={status === "error" ? "error" : undefined}>
+        {status === "error" ? statusText : null}
       </p>
     </form>
   );

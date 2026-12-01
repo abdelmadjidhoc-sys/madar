@@ -7,8 +7,9 @@ import PageHero from "../PageHero";
 import { useLang } from "../LanguageProvider";
 import { ARTICLES, articleVersion } from "@/lib/articles";
 
+/** Latin digits in both languages, to match every other number on the site. */
 export function formatDate(date, lang) {
-  return new Date(date + "T00:00:00").toLocaleDateString(lang === "ar" ? "ar-QA" : "en-GB", {
+  return new Date(date + "T00:00:00").toLocaleDateString(lang === "ar" ? "ar-QA-u-nu-latn" : "en-GB", {
     year: "numeric",
     month: "long",
     day: "numeric",

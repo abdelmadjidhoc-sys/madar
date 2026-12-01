@@ -340,7 +340,15 @@ export default function AdminApp() {
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.id} tabIndex={0} onClick={() => openDetail(row.id)}>
+                  <tr
+                    key={row.id}
+                    tabIndex={0}
+                    onClick={() => openDetail(row.id)}
+                    onKeyDown={(event) => {
+                      // Rows open from the keyboard too (but not when the key was pressed on the delete button).
+                      if (event.key === "Enter" && event.target === event.currentTarget) openDetail(row.id);
+                    }}
+                  >
                     <td>
                       <div className="admin-name-cell">
                         <span className="admin-avatar">{row.full_name.trim().charAt(0).toUpperCase()}</span>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useLang } from "./LanguageProvider";
+import FormSuccess from "./FormSuccess";
 
 // Keeps the base64 JSON body under Vercel's 4.5 MB function body limit.
 const CV_MAX_BYTES = 3 * 1024 * 1024;
@@ -41,6 +42,8 @@ export default function JoinForm() {
   function handleSubmit(event) {
     event.preventDefault();
     const form = event.currentTarget;
+    // From the first attempt on, missing fields are highlighted (see .was-validated in styles.css).
+    form.classList.add("was-validated");
     if (!form.reportValidity()) return;
 
     const data = new FormData(form);
@@ -108,6 +111,10 @@ export default function JoinForm() {
     </label>
   );
 
+  if (status === "success") {
+    return <FormSuccess message={statusText} onReset={() => setStatus(null)} />;
+  }
+
   return (
     <form className="contact-form" noValidate onSubmit={handleSubmit} onChange={handleChange}>
       <div className="form-honeypot" aria-hidden="true">
@@ -126,7 +133,7 @@ export default function JoinForm() {
       <div className="form-row">
         <label htmlFor="phone">{t("joinForm.phoneLabel")}</label>
         <p className="form-hint">{t("joinForm.phoneHint")}</p>
-        <input type="tel" id="phone" name="phone" autoComplete="tel" required />
+        <input type="tel" id="phone" name="phone" autoComplete="tel" inputMode="tel" required />
       </div>
 
       <div className="form-row">
@@ -258,16 +265,11 @@ export default function JoinForm() {
       </fieldset>
 
       <button type="submit" className="btn btn--primary" disabled={submitting}>
-        <span>{t("joinForm.submit")}</span>
+        <span>{submitting ? t("joinForm.submitting") : t("joinForm.submit")}</span>
       </button>
 
-      <p
-        className="form-status"
-        role="status"
-        aria-live="polite"
-        data-state={status === "success" || status === "error" ? status : undefined}
-      >
-        {statusText}
+      <p className="form-status" role="alert" data-state={status === "error" ? "error" : undefined}>
+        {status === "error" ? statusText : null}
       </p>
     </form>
   );

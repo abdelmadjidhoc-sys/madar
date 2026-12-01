@@ -27,6 +27,25 @@ html[lang="en"] body {
   font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
 }
 
+::selection {
+  background: var(--admin-amber);
+  color: var(--admin-ink);
+}
+
+/* One visible keyboard focus ring for every link and control. */
+:focus-visible {
+  outline: 2px solid var(--admin-amber);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* ---------- Name picker ---------- */
 .admin-picker {
   position: relative;
@@ -110,7 +129,7 @@ html[lang="en"] body {
 
 .admin-login-field input {
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   padding: 0.7rem 0.9rem;
   border-radius: 10px;
   border: 1.5px solid transparent;
@@ -121,13 +140,19 @@ html[lang="en"] body {
 .admin-login-field input:focus-visible {
   outline: none;
   border-color: var(--admin-amber);
+  box-shadow: 0 0 0 3px rgba(232, 135, 58, 0.3);
 }
 
 .admin-login-error {
   margin: 0;
-  min-height: 1.2em;
   color: #f5c08a;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.admin-login-error:empty {
+  display: none;
 }
 
 .admin-login .admin-picker-btn:disabled {
@@ -237,6 +262,10 @@ html[lang="en"] .admin-lang-toggle {
   cursor: pointer;
 }
 
+.admin-tab:hover:not([aria-selected="true"]) {
+  background: rgba(14, 92, 104, 0.08);
+}
+
 .admin-tab[aria-selected="true"] {
   background: var(--admin-teal);
   color: var(--admin-cream);
@@ -266,6 +295,11 @@ html[lang="en"] .admin-lang-toggle {
   overflow: hidden;
 }
 
+/* Nothing to list yet: no empty white strip under the status line. */
+.admin-card:empty {
+  display: none;
+}
+
 .admin-table {
   width: 100%;
   border-collapse: collapse;
@@ -291,8 +325,13 @@ html[lang="en"] .admin-lang-toggle {
   transition: background-color 0.15s ease;
 }
 
-.admin-table tbody tr:hover {
+.admin-table tbody tr:hover,
+.admin-table tbody tr:focus-visible {
   background: rgba(201, 191, 174, 0.18);
+}
+
+.admin-table tbody tr:focus-visible {
+  outline-offset: -2px;
 }
 
 .admin-table tbody tr:last-child td {
@@ -591,4 +630,58 @@ html[lang="en"] .admin-detail-fields dt {
 
 .admin-password-toggle:focus-visible {
   outline: 2px solid var(--admin-amber);
+}
+
+/* ---------- Requests table on a phone ----------
+   Name on its own line, date and delete button under it. */
+@media (max-width: 640px) {
+  .admin-main {
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .admin-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .admin-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--admin-border);
+  }
+
+  .admin-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .admin-table td {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .admin-table td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .admin-name-cell {
+    flex-wrap: wrap;
+  }
+
+  .admin-date-cell {
+    font-size: 0.85rem;
+  }
+
+  .admin-action-cell {
+    width: auto;
+  }
+
+  .admin-detail {
+    padding: 1.5rem 1.25rem;
+  }
 }

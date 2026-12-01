@@ -47,6 +47,10 @@
   color: var(--admin-ink);
 }
 
+.team-nav a {
+  white-space: nowrap;
+}
+
 .team-whoami {
   margin-inline-start: auto;
   display: flex;
@@ -140,7 +144,11 @@
   cursor: pointer;
 }
 
-.team-btn:hover {
+.team-btn {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.team-btn:hover:not(:disabled) {
   background: var(--admin-teal-dark);
 }
 
@@ -154,7 +162,7 @@
   color: var(--admin-teal);
 }
 
-.team-btn--ghost:hover {
+.team-btn--ghost:hover:not(:disabled) {
   background: rgba(14, 92, 104, 0.08);
 }
 
@@ -164,7 +172,7 @@
   color: var(--admin-maroon);
 }
 
-.team-btn--danger:hover {
+.team-btn--danger:hover:not(:disabled) {
   background: var(--admin-maroon);
   color: var(--admin-cream);
 }
@@ -201,6 +209,22 @@
   font-size: 1.8rem;
   color: var(--admin-teal);
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A count that links somewhere says so on hover. */
+a.team-stat {
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+a.team-stat:hover {
+  box-shadow: 0 8px 26px rgba(14, 92, 104, 0.16);
+  transform: translateY(-2px);
+}
+
+/* Something is waiting for this person: the number turns maroon. */
+.team-stat.is-alert strong {
+  color: var(--admin-maroon);
 }
 
 .team-stat span {
@@ -349,7 +373,8 @@
 /* ---------- Form controls ---------- */
 .team-input {
   font: inherit;
-  font-size: 0.95rem;
+  /* 1rem, never smaller: iOS Safari zooms the page on a focused field under 16px. */
+  font-size: 1rem;
   padding: 0.6rem 0.8rem;
   border-radius: 10px;
   border: 1.5px solid rgba(28, 26, 23, 0.18);
@@ -395,6 +420,22 @@ select.team-input:disabled {
 textarea.team-input {
   width: 100%;
   resize: vertical;
+}
+
+input.team-input:hover:not(:disabled),
+textarea.team-input:hover:not(:disabled) {
+  border-color: rgba(14, 92, 104, 0.45);
+}
+
+input.team-input:focus-visible,
+textarea.team-input:focus-visible {
+  outline: none;
+  border-color: var(--admin-teal);
+  box-shadow: 0 0 0 3px rgba(14, 92, 104, 0.15);
+}
+
+.team-input::placeholder {
+  color: rgba(28, 26, 23, 0.5);
 }
 
 .team-field > .team-input,
@@ -507,9 +548,14 @@ textarea.team-input {
 
 .team-error {
   margin: 0;
-  min-height: 1.2em;
   color: var(--admin-maroon);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* No message, no gap: the empty line used to leave a hole above the buttons. */
+.team-error:empty {
+  display: none;
 }
 
 .team-error.is-ok {
@@ -563,8 +609,9 @@ textarea.team-input {
 
 .team-history li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.15rem 1rem;
   padding: 0.6rem 0;
   border-bottom: 1px solid var(--admin-border);
   font-size: 0.88rem;
@@ -830,10 +877,54 @@ textarea.team-input {
     padding-inline: 1rem;
   }
 
+  /* The links stay on one line and scroll sideways instead of stacking into rows. */
+  .team-nav {
+    order: 3;
+    flex-wrap: nowrap;
+    width: calc(100% + 2rem);
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .team-nav::-webkit-scrollbar {
+    display: none;
+  }
+
   .team-whoami {
-    margin-inline-start: 0;
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .team-whoami-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .team-section-head .team-btn,
+  .request-next .team-btn {
     width: 100%;
-    justify-content: space-between;
+    text-align: center;
+  }
+
+  .team-panel {
+    padding: 1.1rem 1rem;
+  }
+
+  .status-actions > .team-btn,
+  .status-picker {
+    flex: 1 1 100%;
+  }
+
+  .status-picker .team-input {
+    flex: 1;
+  }
+
+  .status-actions-cancel {
+    margin-inline-start: 0;
   }
 
   .admin-main.team-main {
