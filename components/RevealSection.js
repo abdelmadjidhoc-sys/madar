@@ -26,7 +26,9 @@ export default function RevealSection({ className = "", children, ...props }) {
           observer.disconnect();
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -60px 0px" }
+      // No visibility threshold: a very tall section (a phone-width card list) would
+      // otherwise stay blank until a large part of it had been scrolled in.
+      { threshold: 0, rootMargin: "0px 0px -80px 0px" }
     );
     observer.observe(el);
     return () => observer.disconnect();

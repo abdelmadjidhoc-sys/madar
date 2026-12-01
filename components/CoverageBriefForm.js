@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useLang } from "./LanguageProvider";
+import FormSuccess from "./FormSuccess";
 
 // Keeps the base64 JSON body under Vercel's 4.5 MB function body limit.
 const LOGO_MAX_BYTES = 3 * 1024 * 1024;
@@ -205,6 +206,10 @@ export default function CoverageBriefForm() {
     </div>
   );
 
+  if (status === "success") {
+    return <FormSuccess message={statusText} onReset={() => setStatus(null)} />;
+  }
+
   return (
     <form className="contact-form" noValidate onSubmit={handleSubmit} onChange={handleChange}>
       <div className="form-honeypot" aria-hidden="true">
@@ -294,7 +299,7 @@ export default function CoverageBriefForm() {
 
       <div className="form-row">
         <label htmlFor="organizerPhone">{t("coverageForm.organizerPhoneLabel")}</label>
-        <input type="tel" id="organizerPhone" name="organizerPhone" autoComplete="tel" dir="ltr" required />
+        <input type="tel" id="organizerPhone" name="organizerPhone" autoComplete="tel" inputMode="tel" dir="ltr" required />
       </div>
 
       <div className="form-row">
@@ -363,16 +368,11 @@ export default function CoverageBriefForm() {
       <p className="coverage-brief-thanks">{t("coverageForm.thanks")}</p>
 
       <button type="submit" className="btn btn--primary" disabled={submitting}>
-        <span>{t("coverageForm.submit")}</span>
+        <span>{submitting ? t("coverageForm.submitting") : t("coverageForm.submit")}</span>
       </button>
 
-      <p
-        className="form-status"
-        role="status"
-        aria-live="polite"
-        data-state={status === "success" || status === "error" ? status : undefined}
-      >
-        {statusText}
+      <p className="form-status" role="alert" data-state={status === "error" ? "error" : undefined}>
+        {status === "error" ? statusText : null}
       </p>
     </form>
   );

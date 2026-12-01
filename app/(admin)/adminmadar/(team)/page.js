@@ -63,7 +63,7 @@ export default async function DashboardPage() {
 
       {admin && (
         <div className="team-stats">
-          <Link className="team-stat" href="/adminmadar/members">
+          <Link className={"team-stat" + (pendingVisitors > 0 ? " is-alert" : "")} href="/adminmadar/members">
             <strong>{pendingVisitors}</strong>
             <span>زوّار بانتظار تحديد صلاحياتهم</span>
           </Link>
@@ -71,7 +71,7 @@ export default async function DashboardPage() {
             <strong>{awaitingApproval.length}</strong>
             <span>تغطيات بانتظار الاعتماد</span>
           </div>
-          <div className="team-stat">
+          <div className={"team-stat" + (overdue.length > 0 ? " is-alert" : "")}>
             <strong>{overdue.length}</strong>
             <span>تغطيات متأخرة</span>
           </div>

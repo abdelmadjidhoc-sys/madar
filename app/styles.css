@@ -130,8 +130,21 @@ html[lang="ar"] p {
   text-align: justify;
 }
 
-html[lang="ar"] :is(.stats, .footer-credit, .links-profile, .logo-drop, .link-button-text) p {
+html[lang="ar"] :is(.stats, .footer-credit, .links-profile, .logo-drop, .link-button-text, .not-found) p {
   text-align: inherit;
+}
+
+/* Justifying a short line stretches its words apart. Cards, hints and other
+   narrow blocks stay ragged; so does everything on a phone-width screen. */
+html[lang="ar"] :is(.activity-card, .news-card, .info-card, .article-card, .audience-callout, .founder-card, .contact-form, .hero, .page-hero, .podcast, .contact, .site-footer) p,
+html[lang="ar"] :is(.section-intro, .form-hint) {
+  text-align: start;
+}
+
+@media (max-width: 640px) {
+  html[lang="ar"] p {
+    text-align: start;
+  }
 }
 
 button {
@@ -254,13 +267,24 @@ html[dir="rtl"] .icon-arrow--back {
   transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
 }
 
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+  transform: none;
+  box-shadow: none;
+}
+
 .btn--primary {
   background: var(--color-amber);
   color: var(--color-ink);
   box-shadow: var(--shadow-md);
 }
 
-.btn--primary:hover {
+.btn--primary:hover:not(:disabled) {
   background: var(--color-amber-dark);
   transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
@@ -349,19 +373,23 @@ html[dir="rtl"] .icon-arrow--back {
   gap: var(--space-3);
 }
 
+/* Team login: a quiet outline, so it doesn't compete with the actions meant
+   for visitors (amber is kept for those). */
 .login-link {
   border-radius: var(--radius-pill);
-  padding: 0.5rem 1.1rem;
-  background: var(--color-amber);
-  color: var(--color-ink);
+  padding: 0.45rem 1rem;
+  border: 1.5px solid rgba(243, 239, 231, 0.45);
+  color: var(--color-ink-on-teal);
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
-  transition: filter 0.2s var(--ease-out);
+  transition: background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
 }
 
 .login-link:hover {
-  filter: brightness(1.08);
+  background: var(--color-ink-on-teal);
+  border-color: var(--color-ink-on-teal);
+  color: var(--color-teal-dark);
 }
 
 .nav-toggle {
@@ -369,9 +397,23 @@ html[dir="rtl"] .icon-arrow--back {
   flex-direction: column;
   justify-content: center;
   gap: 5px;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
+  margin-inline-end: -11px;
+}
+
+/* Open menu: the three bars fold into a close mark. */
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
 }
 
 .nav-toggle-bar {
@@ -409,8 +451,15 @@ html[dir="rtl"] .icon-arrow--back {
 .mobile-nav a {
   display: block;
   padding: var(--space-3) 0;
+  font-size: 1.05rem;
   font-weight: 500;
   color: var(--color-ink-on-teal-muted);
+}
+
+/* Closed menu: its links must not be reachable by keyboard. */
+.mobile-nav:not(.is-open) .mobile-nav-inner {
+  visibility: hidden;
+  transition: visibility 0s 0.3s;
 }
 
 .mobile-nav a:hover {
@@ -583,17 +632,45 @@ html[dir="rtl"] .hero-photo-flip {
   gap: var(--space-4);
 }
 
-/* ---------- Reveal-on-scroll (the page's one authored motion moment,
-   orchestrated once rather than scattered per-element effects) ---------- */
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+/* Phones: the header logo is already on screen, so the hero's own copy of it
+   gives way to the headline, and the actions become one tidy full-width stack. */
+@media (max-width: 599px) {
+  .hero {
+    padding-block: var(--space-7) var(--space-8);
+  }
+
+  .logo--hero {
+    display: none;
+  }
+
+  .hero-actions,
+  .contact-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .hero-actions .btn,
+  .contact-actions .btn {
+    justify-content: center;
+  }
 }
 
-[data-reveal].is-visible {
-  opacity: 1;
-  transform: none;
+/* ---------- Reveal-on-scroll (the page's one authored motion moment,
+   orchestrated once rather than scattered per-element effects).
+   Only where scripting runs: without JavaScript nothing would ever add
+   .is-visible, and the sections would stay hidden. ---------- */
+@media (scripting: enabled) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+  }
+
+  [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ---------- Section rhythm ---------- */
@@ -637,8 +714,14 @@ section h2 {
 
 .about-vision-logo {
   width: 430px;
-  max-width: 100%;
+  max-width: min(100%, 260px);
   height: auto;
+}
+
+@media (min-width: 900px) {
+  .about-vision-logo {
+    max-width: 100%;
+  }
 }
 
 @media (min-width: 900px) {
@@ -797,8 +880,8 @@ section h2 {
   list-style: disc;
   overflow-y: auto;
   color: var(--color-ink-on-teal);
-  font-size: 0.72rem;
-  line-height: 1.4;
+  font-size: 0.92rem;
+  line-height: 1.5;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s var(--ease-out);
@@ -841,6 +924,14 @@ section h2 {
 @media (min-width: 560px) {
   .founders-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Narrower cards from two columns up: the achievements need a smaller size to fit. */
+@media (min-width: 560px) {
+  .founder-achievements {
+    font-size: 0.78rem;
+    line-height: 1.45;
   }
 }
 
@@ -1116,6 +1207,16 @@ section h2 {
   font-size: 1.05rem;
 }
 
+/* The panel's own heading starts level with the section heading beside it. */
+.contact-form-panel > .contact-subheading:first-child {
+  margin-block-start: 0;
+}
+
+.contact-form-panel > p {
+  color: var(--color-ink-on-teal-muted);
+  margin-block-end: var(--space-5);
+}
+
 .social-list {
   display: flex;
   gap: var(--space-3);
@@ -1206,6 +1307,7 @@ section h2 {
   margin-block-start: -0.25rem;
 }
 
+/* 1rem, never smaller: iOS Safari zooms the page when a focused field's text is under 16px. */
 .form-row input[type="text"],
 .form-row input[type="tel"],
 .form-row input[type="email"],
@@ -1213,19 +1315,31 @@ section h2 {
 .form-row input[type="file"],
 .form-row textarea {
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   padding: 0.7rem 0.9rem;
   border-radius: var(--radius-md);
   border: 1.5px solid rgba(28, 26, 23, 0.16);
   background: var(--color-cream);
   color: var(--color-ink);
-  transition: border-color 0.2s var(--ease-out);
+  caret-color: var(--color-teal);
+  transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+
+.form-row input::placeholder,
+.form-row textarea::placeholder {
+  color: rgba(28, 26, 23, 0.55);
+}
+
+.form-row input:not([type="radio"], [type="checkbox"]):hover,
+.form-row textarea:hover {
+  border-color: rgba(14, 92, 104, 0.45);
 }
 
 .form-row input:focus-visible,
 .form-row textarea:focus-visible {
   outline: none;
   border-color: var(--color-teal);
+  box-shadow: 0 0 0 3px rgba(14, 92, 104, 0.2);
 }
 
 .form-row textarea {
@@ -1236,22 +1350,26 @@ section h2 {
 .form-choice-group {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  gap: 0 var(--space-5);
 }
 
+/* Each choice is a comfortable tap target, not just the 17px control. */
 .form-choice {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  min-height: 40px;
   font-weight: 400;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   cursor: pointer;
 }
 
 .form-choice input[type="radio"] {
   accent-color: var(--color-teal);
-  width: 17px;
-  height: 17px;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  margin: 0;
 }
 
 .form-other-input {
@@ -1312,9 +1430,10 @@ section h2 {
 
 .form-choice input[type="checkbox"] {
   accent-color: var(--color-teal);
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
+  margin: 0;
 }
 
 .form-choice--declaration {
@@ -1331,13 +1450,66 @@ section h2 {
 }
 
 .form-status {
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  min-height: 1.2em;
 }
 
-.form-status[data-state="success"] {
-  color: var(--color-teal);
+.form-status:empty {
+  display: none;
+}
+
+/* An error is a block the visitor can't miss, right under the button they pressed. */
+.form-status[data-state="error"] {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: #fdf3f5;
+  box-shadow: inset 0 0 0 1.5px rgba(122, 30, 51, 0.35);
+}
+
+/* After a successful send the form is replaced by this panel (components/FormSuccess.js). */
+.form-success {
+  align-items: flex-start;
+  gap: var(--space-4);
+  scroll-margin-top: calc(var(--header-height) + var(--space-5));
+}
+
+.form-success:focus {
+  outline: none;
+}
+
+.form-success-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--color-teal);
+  color: var(--color-cream);
+}
+
+.form-success-mark svg {
+  width: 30px;
+  height: 30px;
+  fill: currentColor;
+}
+
+.form-success p {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.7;
+  color: var(--color-teal-dark);
+}
+
+@media (max-width: 599px) {
+  .contact-form {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .contact-form .btn--primary {
+    align-self: stretch;
+    justify-content: center;
+  }
 }
 
 /* Missing required fields, once the visitor has tried to send (class added by the form). */
@@ -1461,9 +1633,10 @@ section h2 {
 }
 
 .footer-lang {
-  margin-block-start: var(--space-2);
-  font-size: 0.75rem;
-  color: rgba(243, 239, 231, 0.55);
+  margin-block-start: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  font-size: 0.85rem;
+  color: rgba(243, 239, 231, 0.72);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -2287,6 +2460,16 @@ html[lang="en"] .footer-lang {
   font-size: 1.35rem;
 }
 
+/* On /news and /articles the grid opens the section: the page title band
+   above already gives it its space. */
+.container > :is(.news-grid, .article-grid, .articles-empty):first-child {
+  margin-block-start: 0;
+}
+
+:is(.news, .articles):has(.container > :is(.news-grid, .article-grid, .articles-empty):first-child) {
+  padding-block-start: var(--space-8);
+}
+
 /* Compact cards: small 4:5 cover beside the text */
 .news-card--compact .news-card-link,
 .news-card--compact:not(:has(.news-card-link)) {
@@ -2465,7 +2648,7 @@ html[lang="en"] .footer-lang {
 
 .form-date-group select {
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   padding: 0.7rem 0.75rem;
   border-radius: var(--radius-md);
   border: 1.5px solid rgba(28, 26, 23, 0.16);
@@ -2477,6 +2660,7 @@ html[lang="en"] .footer-lang {
 .form-date-group select:focus-visible {
   outline: none;
   border-color: var(--color-teal);
+  box-shadow: 0 0 0 3px rgba(14, 92, 104, 0.2);
 }
 
 /* Optional logo upload (drag and drop) under the logo note */
@@ -2563,4 +2747,106 @@ html[lang="en"] .footer-lang {
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--color-maroon);
+}
+
+/* ---------- In-page section nav (/about) ----------
+   A long page: this bar stays under the header and jumps between sections.
+   On narrow screens it scrolls sideways rather than wrapping. */
+.page-subnav {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 50;
+  background: var(--color-cream);
+  border-block-end: 1px solid var(--color-border-on-cream);
+}
+
+html:has(.page-subnav) {
+  scroll-padding-top: calc(var(--header-height) + 68px);
+}
+
+/* The list bleeds to the screen edges and fades out there, which shows that
+   more links continue past the edge. */
+.page-subnav ul {
+  display: flex;
+  gap: var(--space-2);
+  margin-inline: calc(var(--space-5) * -1);
+  padding: var(--space-3) var(--space-5);
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--space-5), #000 calc(100% - var(--space-5)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--space-5), #000 calc(100% - var(--space-5)), transparent);
+}
+
+.page-subnav ul::-webkit-scrollbar {
+  display: none;
+}
+
+.page-subnav a {
+  display: block;
+  padding: 0.4rem 0.95rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: rgba(28, 26, 23, 0.72);
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+}
+
+.page-subnav a:hover {
+  background: rgba(14, 92, 104, 0.08);
+  color: var(--color-teal);
+}
+
+.page-subnav a[aria-current="true"] {
+  background: var(--color-teal);
+  color: var(--color-cream);
+}
+
+/* ---------- Page not found / something went wrong ---------- */
+.not-found {
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100vh - var(--header-height));
+  min-height: calc(100svh - var(--header-height));
+  display: flex;
+  align-items: center;
+  background: linear-gradient(165deg, var(--color-teal) 0%, var(--color-teal-dark) 100%);
+  color: var(--color-ink-on-teal);
+  padding-block: var(--space-8);
+}
+
+.not-found .container {
+  position: relative;
+}
+
+.not-found-code {
+  font-family: var(--font-body-en);
+  font-weight: 700;
+  font-size: clamp(4.5rem, 14vw, 6rem);
+  line-height: 1;
+  color: var(--color-amber-on-teal);
+  font-variant-numeric: tabular-nums;
+}
+
+.not-found h1 {
+  margin-block-start: var(--space-4);
+  font-size: clamp(1.75rem, 2.5vw + 1rem, 2.5rem);
+}
+
+.not-found-text {
+  margin-block: var(--space-4) var(--space-6);
+  font-size: 1.1rem;
+  color: var(--color-ink-on-teal-muted);
+  max-width: 44ch;
+}
+
+.not-found .btn--outline {
+  border-color: var(--color-ink-on-teal);
+  color: var(--color-ink-on-teal);
+}
+
+.not-found .btn--outline:hover {
+  background: var(--color-ink-on-teal);
+  color: var(--color-teal-dark);
 }

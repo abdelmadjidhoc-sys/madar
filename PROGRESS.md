@@ -295,3 +295,50 @@ over as-is.
 - **Home "أحدث الأخبار"** now shows 4 items: the newest is large on the start side (right in
   Arabic) and the next 3 are compact cards stacked beside it (`<NewsGrid limit={4} featured />`).
   They stack in one column on phones.
+
+## 2026-12-01 — UI/UX review of the whole site and the team backend
+
+Page-by-page pass at phone and desktop width. Look and content are unchanged; the fixes are
+about how the pages work.
+
+**Public site**
+- **Phones:** the hero no longer repeats the logo that is already in the header, so the headline
+  and all three buttons fit on the first screen; the buttons are one full-width stack. The Qatar
+  National Vision mark is capped at 260px. Arabic text is no longer justified on phones or inside
+  cards and hints (short lines were being stretched apart); long paragraphs on wide screens still are.
+- **Header:** the team login is now a quiet outline instead of the amber button, so amber stays
+  for visitor actions. The menu button turns into a close mark, and the closed menu's links can
+  no longer be reached with the keyboard.
+- **Forms (/contact, /join, /coverage-form):** after sending, the form is replaced by a
+  confirmation panel (`components/FormSuccess.js`) instead of one line under the button. Missed
+  fields are highlighted on all three forms, optional fields are marked on /contact, the button
+  shows "sending", errors are a visible block. Field text is 16px (iOS zooms the page on anything
+  smaller), choices are full tap targets, and the form uses the full width on phones.
+- **/about:** sticky section links under the header (`components/PageSubnav.js`); the page is
+  about 16,000px tall on a phone.
+- **Page not found:** a Madar page replaces the framework's black English one
+  (`app/(site)/not-found.js`, caught by `app/(site)/[...missing]/page.js`), plus
+  `app/(site)/error.js` for a page that fails to load.
+- Sections fade in as soon as they enter the screen and stay visible without JavaScript; less
+  empty space above the grids on /news and /articles; article dates use Latin digits like the
+  rest of the site; founders' achievements are larger; the home contact panel lines up.
+- New shared copy is in `common.*` in `lib/content.js` (English is a DRAFT).
+
+**Team backend (/adminmadar)**
+- Phones: the navigation is one scrolling row, fields are 16px, the requests table stacks, and
+  buttons are full width where they are the main action.
+- A visible keyboard focus ring on every control, hover states on tabs and buttons, no empty gap
+  where an error message would be, request rows open with Enter, and the dashboard counts turn
+  maroon when something is waiting.
+- A "not found" page inside the backend for a deleted coverage or request.
+- The logged-in pages were changed from the code only: they were not opened in a browser,
+  because that needs a team login.
+
+**Follow-up, same day**
+- **Partnerships on /about is hidden** until real partner logos arrive (`SHOW_PARTNERSHIPS` in
+  `components/about/AboutPage.js`). Founders and Story are now two cream sections in a row,
+  the one same-colour repeat on that page.
+- **Removed three leftover files** from the old "private link per coverage" design
+  (`lib/coverageBriefs.js`, `app/api/admin/coverages/[id]/logo/`, `app/(site)/coverage-form/[token]/`).
+  Their table was already dropped by `setup-db.js`, and the token page made
+  `/coverage-form/<anything>` fail with a 500 error; it now shows the "page not found" screen.

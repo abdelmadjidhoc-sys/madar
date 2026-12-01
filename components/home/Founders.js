@@ -41,6 +41,9 @@ export default function Founders() {
               className={"founder-card" + (active === i ? " is-active" : "")}
               tabIndex={0}
               onClick={() => setActive(active === i ? null : i)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setActive(null);
+              }}
             >
               <img className="founder-photo" src={PHOTOS[i]} alt={founder.name} />
               <ul className="founder-achievements">

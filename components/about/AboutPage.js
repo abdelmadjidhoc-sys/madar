@@ -5,6 +5,7 @@ import RevealSection from "../RevealSection";
 import SiteHeader from "../SiteHeader";
 import SiteFooter from "../SiteFooter";
 import PageHero from "../PageHero";
+import PageSubnav from "../PageSubnav";
 import Founders from "../home/Founders";
 import {
   BookIcon,
@@ -37,6 +38,11 @@ const ACTIVITY_ICONS = [
 // TODO: real partner logos not supplied yet — these are placeholder slots,
 // not real organizations. Replace with <img> logos once provided.
 const PARTNER_SLOTS = 6;
+// The section stays off the public page until there are real logos to show:
+// six empty circles read as an unfinished page. Set to true to bring it back.
+// While it is off, Founders and Story sit together as two cream sections
+// (the founders, then how they started), like About → Story did on the home page.
+const SHOW_PARTNERSHIPS = false;
 
 /** A titled card holding either a bullet list (`items`) or a paragraph (`body`). */
 function GroupCard({ group }) {
@@ -66,6 +72,21 @@ export default function AboutPage() {
 
       <main id="main">
         <PageHero pageKey="aboutPage" />
+
+        {/* Jump links: the page is long, and each label is that section's own heading. */}
+        <PageSubnav
+          items={[
+            ["definition", p("definition.heading")],
+            ["vision", p("vision.heading")],
+            ["name", p("meaning.heading")],
+            ["principles", p("principles.heading")],
+            ["goals", p("goals.heading")],
+            ["value", p("value.heading")],
+            ["platform-activities", p("activities.heading")],
+            ["founders", t("founders.heading")],
+            ["story", t("story.heading")],
+          ]}
+        />
 
         {/* ============ DEFINITION + AUDIENCE ============ */}
         <RevealSection className="about" id="definition">
@@ -225,18 +246,20 @@ export default function AboutPage() {
         <Founders />
 
         {/* ============ PARTNERSHIPS ============ */}
-        <RevealSection className="partnerships" id="partnerships">
-          <div className="container">
-            <h2>{t("partnerships.heading")}</h2>
-            <div className="partner-grid">
-              {Array.from({ length: PARTNER_SLOTS }, (_, i) => (
-                <span className="partner-logo" aria-hidden="true" key={i}>
-                  <BuildingIcon />
-                </span>
-              ))}
+        {SHOW_PARTNERSHIPS && (
+          <RevealSection className="partnerships" id="partnerships">
+            <div className="container">
+              <h2>{t("partnerships.heading")}</h2>
+              <div className="partner-grid">
+                {Array.from({ length: PARTNER_SLOTS }, (_, i) => (
+                  <span className="partner-logo" aria-hidden="true" key={i}>
+                    <BuildingIcon />
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
-        </RevealSection>
+          </RevealSection>
+        )}
 
         {/* ============ STORY ============ */}
         <RevealSection className="story" id="story">
