@@ -7,8 +7,8 @@
  * and is stored as BYTEA.
  */
 import { getPool } from "@/lib/db";
-import { formatDateTime, fromQatarInput } from "@/lib/coverageMeta";
-import { notifyAdmin } from "@/lib/notifications";
+import { fromQatarInput } from "@/lib/coverageMeta";
+import { notifyCoverageRequest } from "@/lib/notifications";
 import { siteOrigin } from "@/lib/siteOrigin";
 import { clientIp, tooManyAttempts } from "@/lib/rateLimit";
 
@@ -124,18 +124,9 @@ export async function POST(request) {
     return fail("Server error", 500);
   }
 
-  // Never throws: the request is already saved.
-  await notifyAdmin({
-    subject: "طلب تغطية جديد: " + eventName,
-    title: "طلب تغطية جديد من نموذج التنسيق",
-    rows: [
-      ["الفعالية", eventName],
-      ["الجهة", organization],
-      ["الموعد", formatDateTime(startsAt) + " (بتوقيت قطر)"],
-      ["المكان", location],
-      ["المنسق", organizerName + " · " + organizerPhone],
-    ],
-    path: "/adminmadar/coverage-requests/" + requestId,
+  // Emails مسؤول قسم, مؤسس and مدير النظام. Never throws: the request is already saved.
+  await notifyCoverageRequest({
+    request: { id: requestId, eventName, organization, startsAt, location, organizerName, organizerPhone },
     origin: siteOrigin(request),
   });
   return Response.json({ ok: true });
