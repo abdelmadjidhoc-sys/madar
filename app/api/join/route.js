@@ -8,7 +8,7 @@
  * once to create the join_applications table.
  */
 import { getPool } from "@/lib/db";
-import { DEPARTMENT_LABELS, notifyAdmin } from "@/lib/notifications";
+import { DEPARTMENT_LABELS, notifyReviewers } from "@/lib/notifications";
 import { clientIp, tooManyAttempts } from "@/lib/rateLimit";
 import { siteOrigin } from "@/lib/siteOrigin";
 
@@ -36,7 +36,7 @@ function pick(value, allowed) {
 }
 
 export async function POST(request) {
-  // Each application emails the system admin: keep a brake on floods.
+  // Each application emails the team management: keep a brake on floods.
   if (tooManyAttempts("join:" + clientIp(request), 10, 60 * 60 * 1000)) {
     return Response.json({ ok: false, error: "Too many attempts" }, { status: 429 });
   }
@@ -128,7 +128,7 @@ export async function POST(request) {
   }
 
   // Never throws: the application is already saved.
-  await notifyAdmin({
+  await notifyReviewers({
     subject: "طلب انضمام جديد: " + fullName,
     title: "طلب انضمام جديد إلى فريق مدار",
     rows: [

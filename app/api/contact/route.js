@@ -7,7 +7,7 @@
  * Run `npm run setup-db` once against a fresh database before using this.
  */
 import { getPool } from "@/lib/db";
-import { notifyAdmin } from "@/lib/notifications";
+import { notifyReviewers } from "@/lib/notifications";
 import { clientIp, tooManyAttempts } from "@/lib/rateLimit";
 import { siteOrigin } from "@/lib/siteOrigin";
 
@@ -23,7 +23,7 @@ function clean(value, maxLength) {
 }
 
 export async function POST(request) {
-  // Each message emails the system admin: keep a brake on floods.
+  // Each message emails the team management: keep a brake on floods.
   if (tooManyAttempts("contact:" + clientIp(request), 10, 60 * 60 * 1000)) {
     return Response.json({ ok: false, error: "Too many attempts" }, { status: 429 });
   }
@@ -80,7 +80,7 @@ export async function POST(request) {
   }
 
   // Never throws: the message is already saved.
-  await notifyAdmin({
+  await notifyReviewers({
     subject: "رسالة تواصل جديدة: " + fullName,
     title: "رسالة جديدة من نموذج التواصل",
     rows: [
