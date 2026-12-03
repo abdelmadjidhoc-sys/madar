@@ -1,8 +1,9 @@
 import Script from "next/script";
 
-// GA4 property "Madar" (account "Madar"), web stream https://madar-orcin.vercel.app.
+// GA4 property "Madar" (account "Madar"), web stream https://www.qatmadar.qa
+// (the old madar-orcin.vercel.app address redirects there, see next.config.mjs).
 // A measurement ID is public (it's in every page's HTML), so it lives here;
-// NEXT_PUBLIC_GA_ID can override it (e.g. for a different domain later).
+// NEXT_PUBLIC_GA_ID can override it.
 const MEASUREMENT_ID = "G-BGQ10H310J";
 
 /**
