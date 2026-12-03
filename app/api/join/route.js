@@ -13,7 +13,8 @@ import { clientIp, tooManyAttempts } from "@/lib/rateLimit";
 import { siteOrigin } from "@/lib/siteOrigin";
 
 const HEARD_FROM = ["instagram", "tiktok", "youtube", "whatsapp_aflak", "friend", "madar_event", "other"];
-const DEPARTMENTS = ["media_coverage", "opportunities", "pr_partnerships", "events"];
+// "events" (قسم تنظيم وإدارة الفعاليات) is full: no new applications for it.
+const DEPARTMENTS = ["media_coverage", "opportunities", "pr_partnerships"];
 const WEEKLY_HOURS = ["lt3", "3-5", "5-10", "gt10"];
 const FIELD_WORK = ["yes", "no", "depends"];
 const CV_MIME_TYPES = [
