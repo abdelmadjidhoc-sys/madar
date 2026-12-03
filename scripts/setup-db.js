@@ -85,6 +85,9 @@ async function main() {
     "ALTER TABLE members ADD CONSTRAINT members_role_check CHECK (role IN ('visitor', 'member', 'manager', 'ceo', 'admin'))"
   );
 
+  // false = this manager/founder doesn't get the "new account waiting" email.
+  await client.query("ALTER TABLE members ADD COLUMN IF NOT EXISTS signup_alerts BOOLEAN NOT NULL DEFAULT true");
+
   console.log("members table is ready.");
 
   await client.query(`
