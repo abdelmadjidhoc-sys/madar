@@ -4,6 +4,8 @@ import SkipLink from "@/components/SkipLink";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 
 export const metadata = {
+  // The public domain: makes og:image and other metadata URLs absolute.
+  metadataBase: new URL("https://www.qatmadar.qa"),
   title: "مدار | حيث تدور الفرص",
   description: "مدار منصة إعلامية تجمع الفرص التعليمية والتطويرية والتطوعية لشباب قطر في مكان واحد.",
   // Cropped from the real logo's icon mark (public/assets/images/logo-on-dark.svg)

@@ -7,9 +7,10 @@ const DESCRIPTION = "مدار منصة إعلامية تجمع الفرص الت
 export const metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  // TODO(seo): set og:url (and metadataBase in this file's layout) once the domain is registered
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
+    url: "/",
     siteName: "Madar | مدار",
     title: TITLE,
     description: DESCRIPTION,
