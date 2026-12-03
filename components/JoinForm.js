@@ -193,7 +193,8 @@ export default function JoinForm() {
           {radio("department", "media_coverage", "joinForm.deptMedia", { required: true })}
           {radio("department", "opportunities", "joinForm.deptOpportunities")}
           {radio("department", "pr_partnerships", "joinForm.deptPr")}
-          {radio("department", "events", "joinForm.deptEvents")}
+          {/* "events" (قسم تنظيم وإدارة الفعاليات) is full: not offered for now. Its label
+              stays in lib/content.js for the applications already received. */}
         </div>
       </fieldset>
 
