@@ -668,6 +668,29 @@ textarea.team-input:focus-visible {
   opacity: 0.55;
 }
 
+/* A زائر waiting for a role: amber row, amber avatar and a "waiting" tag. */
+.member-card.is-waiting {
+  background: #fdf3e7;
+}
+
+.member-card.is-waiting .member-avatar {
+  background: var(--admin-amber);
+  color: var(--admin-ink);
+}
+
+.member-waiting {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  padding: 0.05rem 0.6rem;
+  border-radius: 999px;
+  background: #fcebd9;
+  border: 1px solid #f0c79c;
+  color: #8a4310;
+  font-size: 0.72rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
 .member-info {
   display: flex;
   align-items: center;
