@@ -71,8 +71,14 @@ export default function MembersTable({ initialMembers, actorId, actorRole }) {
             const locked = !canManageRole(actorRole, member.role);
             const disabled = locked || busyId === member.id;
             const message = messages[member.id];
+            // A زائر with an active account is waiting for someone to give them a role.
+            const waiting = member.role === "visitor" && member.isActive;
             return (
-              <article className={"member-card" + (member.isActive ? "" : " is-inactive")} key={member.id} role="listitem">
+              <article
+                className={"member-card" + (member.isActive ? "" : " is-inactive") + (waiting ? " is-waiting" : "")}
+                key={member.id}
+                role="listitem"
+              >
                 <div className="member-info">
                   <span className="member-avatar" aria-hidden="true">
                     {member.fullName.trim().charAt(0)}
@@ -81,6 +87,7 @@ export default function MembersTable({ initialMembers, actorId, actorRole }) {
                     <h3>
                       {member.fullName}
                       {member.id === actorId && <span className="member-you"> (أنت)</span>}
+                      {waiting && <span className="member-waiting">بانتظار الصلاحية</span>}
                     </h3>
                     <p className="member-email">
                       <span dir="ltr">{member.email}</span>
