@@ -3,8 +3,78 @@
 import { useState } from "react";
 import { ROLES, ROLE_LABELS, canManageRole } from "@/lib/roles";
 
+/**
+ * Inline "set a new password" form on a member card (system admin only).
+ * autoComplete="new-password" keeps the browser from filling in the admin's own password.
+ */
+function PasswordForm({ member, onDone }) {
+  const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(event) {
+    event.preventDefault();
+    if (password.length < 8) {
+      setError("كلمة المرور يجب أن تكون 8 أحرف على الأقل");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/members/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: member.id, password }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || "حدث خطأ. حاول مرة أخرى");
+      onDone();
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  }
+
+  const inputId = "new-password-" + member.id;
+  return (
+    <form className="member-password" onSubmit={submit}>
+      <label htmlFor={inputId}>كلمة المرور الجديدة لـ {member.fullName}</label>
+      <div className="member-password-row">
+        <input
+          id={inputId}
+          className="team-input"
+          type={visible ? "text" : "password"}
+          dir="ltr"
+          autoComplete="new-password"
+          minLength={8}
+          maxLength={200}
+          required
+          autoFocus
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+        <button className="team-btn team-btn--ghost" type="button" aria-pressed={visible} onClick={() => setVisible((v) => !v)}>
+          {visible ? "إخفاء" : "إظهار"}
+        </button>
+        <button className="team-btn" type="submit" disabled={busy}>
+          {busy ? "جارٍ الحفظ…" : "حفظ"}
+        </button>
+        <button className="team-btn team-btn--ghost" type="button" disabled={busy} onClick={() => onDone(true)}>
+          إلغاء
+        </button>
+      </div>
+      <p className={"member-message" + (error ? " is-error" : "")} role="status">
+        {error || "8 أحرف على الأقل. سيصل العضو بريد بأن كلمة مروره تغيّرت، دون كلمة المرور نفسها."}
+      </p>
+    </form>
+  );
+}
+
 /** The members page table. Every change is saved straight away (PATCH /api/admin/members). */
 export default function MembersTable({ initialMembers, actorId, actorRole }) {
+  const canSetPasswords = actorRole === "admin";
+  const [passwordFor, setPasswordFor] = useState(null); // member id with the form open
   const [members, setMembers] = useState(initialMembers);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
@@ -138,6 +208,28 @@ export default function MembersTable({ initialMembers, actorId, actorRole }) {
                     {locked ? "لا يمكنك تعديل حساب بصلاحية أعلى من صلاحيتك" : message.text}
                   </p>
                 )}
+
+                {canSetPasswords &&
+                  (passwordFor === member.id ? (
+                    <PasswordForm
+                      member={member}
+                      onDone={(cancelled) => {
+                        setPasswordFor(null);
+                        if (!cancelled) setMessages((m) => ({ ...m, [member.id]: { text: "تم تغيير كلمة المرور" } }));
+                      }}
+                    />
+                  ) : (
+                    <button
+                      className="member-password-link"
+                      type="button"
+                      onClick={() => {
+                        setPasswordFor(member.id);
+                        setMessages((m) => ({ ...m, [member.id]: null }));
+                      }}
+                    >
+                      تغيير كلمة المرور
+                    </button>
+                  ))}
               </article>
             );
           })}
