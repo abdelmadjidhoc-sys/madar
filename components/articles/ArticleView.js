@@ -6,8 +6,22 @@ import { useLang } from "../LanguageProvider";
 import { articleVersion } from "@/lib/articles";
 import { formatDate } from "./ArticlesPage";
 
+/** Text with **bold** runs. */
+function Rich({ text }) {
+  return String(text)
+    .split(/(\*\*[^*]+\*\*)/)
+    .map((part, i) =>
+      part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : part
+    );
+}
+
 function Block({ block }) {
-  if (typeof block === "string") return <p>{block}</p>;
+  if (typeof block === "string")
+    return (
+      <p>
+        <Rich text={block} />
+      </p>
+    );
   if (block.h) return <h2>{block.h}</h2>;
   if (block.quote)
     return (
@@ -20,13 +34,44 @@ function Block({ block }) {
     return (
       <ul>
         {block.list.map((item, i) => (
-          <li key={i}>{item}</li>
+          <li key={i}>
+            <Rich text={item} />
+          </li>
         ))}
       </ul>
     );
+  if (block.table)
+    return (
+      <div className="article-table">
+        <table>
+          {block.table.head && (
+            <thead>
+              <tr>
+                {block.table.head.map((cell, i) => (
+                  <th key={i} scope="col">
+                    {cell}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+          )}
+          <tbody>
+            {block.table.rows.map((row, r) => (
+              <tr key={r}>
+                {row.map((cell, i) => (
+                  <td key={i}>
+                    <Rich text={cell} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
   if (block.img)
     return (
-      <figure>
+      <figure className={block.portrait ? "is-portrait" : undefined}>
         <img src={block.img} alt={block.alt || ""} />
         {block.caption && <figcaption>{block.caption}</figcaption>}
       </figure>
@@ -60,7 +105,7 @@ export default function ArticleView({ article }) {
 
         <article className="article">
           <div className="container article-inner">
-            {article.cover && <img className="article-cover" src={article.cover} alt="" />}
+            {article.cover && <img className="article-cover" src={article.cover} alt={v.coverAlt || ""} />}
             <div className="article-body">
               {v.body.map((block, i) => (
                 <Block block={block} key={i} />
