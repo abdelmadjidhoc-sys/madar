@@ -2106,7 +2106,7 @@ html[lang="en"] .footer-lang {
   font-weight: 600;
 }
 
-.article-card h2 {
+.article-card :is(h2, h3) {
   margin-block-start: var(--space-2);
   font-size: 1.25rem;
   line-height: 1.4;

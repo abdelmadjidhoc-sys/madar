@@ -16,7 +16,7 @@ export function formatDate(date, lang) {
   });
 }
 
-function ArticleCard({ article }) {
+function ArticleCard({ article, Heading }) {
   const { lang } = useLang();
   const v = articleVersion(article, lang);
   return (
@@ -25,7 +25,7 @@ function ArticleCard({ article }) {
         {article.cover && <img className="article-card-cover" src={article.cover} alt="" />}
         <div className="article-card-body">
           <time dateTime={article.date}>{formatDate(article.date, v.lang)}</time>
-          <h2>{v.title}</h2>
+          <Heading>{v.title}</Heading>
           {v.excerpt && <p>{v.excerpt}</p>}
         </div>
       </a>
@@ -33,8 +33,25 @@ function ArticleCard({ article }) {
   );
 }
 
-export default function ArticlesPage() {
+/**
+ * The article cards, newest first. `limit` shows only the latest few (home
+ * page); `headingLevel` is 3 when the grid sits under a section's own h2.
+ */
+export function ArticleGrid({ limit, headingLevel = 2 }) {
   const { t } = useLang();
+  const articles = limit ? ARTICLES.slice(0, limit) : ARTICLES;
+  if (!articles.length) return <p className="articles-empty">{t("articlesPage.empty")}</p>;
+  const Heading = headingLevel === 3 ? "h3" : "h2";
+  return (
+    <div className="article-grid">
+      {articles.map((article) => (
+        <ArticleCard article={article} Heading={Heading} key={article.slug} />
+      ))}
+    </div>
+  );
+}
+
+export default function ArticlesPage() {
   return (
     <>
       <SiteHeader />
@@ -44,15 +61,7 @@ export default function ArticlesPage() {
 
         <RevealSection className="articles" id="articles">
           <div className="container">
-            {ARTICLES.length ? (
-              <div className="article-grid">
-                {ARTICLES.map((article) => (
-                  <ArticleCard article={article} key={article.slug} />
-                ))}
-              </div>
-            ) : (
-              <p className="articles-empty">{t("articlesPage.empty")}</p>
-            )}
+            <ArticleGrid />
           </div>
         </RevealSection>
       </main>

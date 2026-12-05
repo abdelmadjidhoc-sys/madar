@@ -5,7 +5,7 @@ import RevealSection from "../RevealSection";
 import SiteHeader from "../SiteHeader";
 import SiteFooter from "../SiteFooter";
 import SocialList from "../SocialList";
-import NewsGrid from "../NewsGrid";
+import { ArticleGrid } from "../articles/ArticlesPage";
 import Founders from "./Founders";
 import Podcast from "./Podcast";
 import StatNumber from "./StatNumber";
@@ -153,12 +153,12 @@ export default function HomePage() {
 
         <Podcast />
 
-        {/* ============ NEWS ============ */}
-        <RevealSection className="news" id="news">
+        {/* ============ ARTICLES ============ */}
+        <RevealSection className="articles" id="articles">
           <div className="container">
-            <h2>{t("news.heading")}</h2>
-            <NewsGrid limit={4} featured />
-            <MoreLink href="/news">{t("news.allLink")}</MoreLink>
+            <h2>{t("homeArticles.heading")}</h2>
+            <ArticleGrid limit={3} headingLevel={3} />
+            <MoreLink href="/articles">{t("homeArticles.allLink")}</MoreLink>
           </div>
         </RevealSection>
 
