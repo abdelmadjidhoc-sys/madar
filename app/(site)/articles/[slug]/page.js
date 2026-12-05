@@ -12,9 +12,10 @@ export async function generateMetadata({ params }) {
   if (!article) return {};
   const v = article.ar || article.en;
   return {
-    title: v.title + " | مدار",
-    description: v.excerpt,
-    openGraph: { title: v.title, description: v.excerpt, images: article.cover ? [article.cover] : undefined },
+    title: v.metaTitle || v.title + " | مدار",
+    description: v.metaDescription || v.excerpt,
+    keywords: v.keywords,
+    openGraph: { title: v.title, description: v.metaDescription || v.excerpt, images: article.cover ? [article.cover] : undefined },
   };
 }
 
