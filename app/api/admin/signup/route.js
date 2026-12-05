@@ -8,6 +8,7 @@ import { cookies } from "next/headers";
 import { getPool } from "@/lib/db";
 import { SESSION_COOKIE, createSessionToken, sessionCookieOptions } from "@/lib/auth";
 import { hashPassword } from "@/lib/password";
+import { cleanEmail } from "@/lib/cleanEmail";
 import { clientIp, tooManyAttempts } from "@/lib/rateLimit";
 import { notifySignup } from "@/lib/notifications";
 import { siteOrigin } from "@/lib/siteOrigin";
@@ -21,7 +22,7 @@ export async function POST(request) {
 
   const body = await request.json().catch(() => ({}));
   const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const email = cleanEmail(body.email).toLowerCase();
   const password = typeof body.password === "string" ? body.password : "";
 
   if (fullName.length < 2 || fullName.length > 100) return invalid("fullName");

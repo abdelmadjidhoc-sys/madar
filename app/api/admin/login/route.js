@@ -8,6 +8,7 @@ import { cookies } from "next/headers";
 import { getPool } from "@/lib/db";
 import { SESSION_COOKIE, createSessionToken, sessionCookieOptions } from "@/lib/auth";
 import { verifyPassword } from "@/lib/password";
+import { cleanEmail } from "@/lib/cleanEmail";
 import { clientIp, resetAttempts, tooManyAttempts } from "@/lib/rateLimit";
 
 // A real hash to compare against when the email is unknown, so both cases take equally long.
@@ -19,7 +20,7 @@ export async function POST(request) {
   }
 
   const body = await request.json().catch(() => ({}));
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const email = cleanEmail(body.email).toLowerCase();
   const password = typeof body.password === "string" ? body.password : "";
   if (!email || !password) {
     return Response.json({ ok: false, error: "invalid" }, { status: 401 });

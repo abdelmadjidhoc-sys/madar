@@ -7,6 +7,7 @@
  * Run `npm run setup-db` once against a fresh database before using this.
  */
 import { getPool } from "@/lib/db";
+import { cleanEmail } from "@/lib/cleanEmail";
 import { notifyReviewers } from "@/lib/notifications";
 import { clientIp, tooManyAttempts } from "@/lib/rateLimit";
 import { siteOrigin } from "@/lib/siteOrigin";
@@ -40,7 +41,7 @@ export async function POST(request) {
   const ageRange = AGE_RANGES.includes(body.ageRange) ? body.ageRange : null;
   const currentStatus = STATUSES.includes(body.currentStatus) ? body.currentStatus : null;
   const currentStatusOther = currentStatus === "other" ? clean(body.currentStatusOther, 200) : null;
-  const email = clean(body.email, 200);
+  const email = clean(cleanEmail(body.email), 200);
   const guidanceField = clean(body.guidanceField, 500);
   const mainChallenge = clean(body.mainChallenge, 2000);
   const desiredOutcome = clean(body.desiredOutcome, 2000);

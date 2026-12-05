@@ -8,6 +8,7 @@
  * once to create the join_applications table.
  */
 import { getPool } from "@/lib/db";
+import { cleanEmail } from "@/lib/cleanEmail";
 import { DEPARTMENT_LABELS, notifyReviewers } from "@/lib/notifications";
 import { clientIp, tooManyAttempts } from "@/lib/rateLimit";
 import { siteOrigin } from "@/lib/siteOrigin";
@@ -51,7 +52,7 @@ export async function POST(request) {
 
   const fullName = clean(body.fullName, 200);
   const phone = clean(body.phone, 50);
-  const email = clean(body.email, 200);
+  const email = clean(cleanEmail(body.email), 200);
   const age = Number.isInteger(body.age) && body.age >= 10 && body.age <= 99 ? body.age : null;
   const organization = clean(body.organization, 200);
   const instagram = clean(body.instagram, 100);

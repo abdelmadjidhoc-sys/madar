@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLang } from "./LanguageProvider";
 import FormSuccess from "./FormSuccess";
+import { stripInvisibleFromEmail } from "@/lib/cleanEmail";
 
 /**
  * Guidance-session request form. Posts to /api/contact
@@ -129,7 +130,7 @@ export default function ContactForm() {
           <span>{t("form.emailLabel")}</span>
           {optional}
         </label>
-        <input type="email" id="email" name="email" autoComplete="email" />
+        <input type="email" id="email" name="email" autoComplete="email" onChange={stripInvisibleFromEmail} />
       </div>
 
       <div className="form-row">

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import PasswordField from "./PasswordField";
+import { stripInvisibleFromEmail } from "@/lib/cleanEmail";
 
 const ERRORS = {
   invalid: "البريد الإلكتروني أو كلمة المرور غير صحيحة",
@@ -48,7 +49,7 @@ export default function LoginForm() {
 
         <label className="admin-login-field">
           <span>البريد الإلكتروني</span>
-          <input type="email" name="email" dir="ltr" autoComplete="email" required autoFocus />
+          <input type="email" name="email" dir="ltr" autoComplete="email" required autoFocus onChange={stripInvisibleFromEmail} />
         </label>
 
         <PasswordField label="كلمة المرور" name="password" autoComplete="current-password" />

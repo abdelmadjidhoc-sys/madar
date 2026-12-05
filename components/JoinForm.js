@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLang } from "./LanguageProvider";
 import FormSuccess from "./FormSuccess";
+import { stripInvisibleFromEmail } from "@/lib/cleanEmail";
 
 // Keeps the base64 JSON body under Vercel's 4.5 MB function body limit.
 const CV_MAX_BYTES = 3 * 1024 * 1024;
@@ -138,7 +139,7 @@ export default function JoinForm() {
 
       <div className="form-row">
         <label htmlFor="email">{t("joinForm.emailLabel")}</label>
-        <input type="email" id="email" name="email" autoComplete="email" required />
+        <input type="email" id="email" name="email" autoComplete="email" required onChange={stripInvisibleFromEmail} />
       </div>
 
       <div className="form-row">

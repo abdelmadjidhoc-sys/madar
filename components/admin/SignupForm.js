@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import PasswordField from "./PasswordField";
+import { stripInvisibleFromEmail } from "@/lib/cleanEmail";
 
 const FIELD_ERRORS = {
   fullName: "اكتب اسمك الكامل",
@@ -68,7 +69,7 @@ export default function SignupForm() {
 
         <label className="admin-login-field">
           <span>البريد الإلكتروني</span>
-          <input type="email" name="email" dir="ltr" autoComplete="email" required maxLength={200} />
+          <input type="email" name="email" dir="ltr" autoComplete="email" required maxLength={200} onChange={stripInvisibleFromEmail} />
         </label>
 
         <PasswordField label="كلمة المرور (8 أحرف على الأقل)" name="password" autoComplete="new-password" minLength={8} />
