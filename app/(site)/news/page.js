@@ -1,16 +1,8 @@
 import NewsPage from "@/components/news/NewsPage";
-import { DocumentTitle } from "@/components/LanguageProvider";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "الأخبار | مدار",
-  description: "تغطيات ميدانية وأخبار مدار للبرامج والفعاليات والمبادرات الشبابية في دولة قطر.",
-};
+export const metadata = staticPageMetadata("news", "ar");
 
 export default function Page() {
-  return (
-    <>
-      <DocumentTitle titleKey="newsPage.metaTitle" />
-      <NewsPage />
-    </>
-  );
+  return <NewsPage />;
 }

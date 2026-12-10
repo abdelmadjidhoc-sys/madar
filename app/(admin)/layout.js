@@ -1,13 +1,14 @@
 import "../admin.css";
 import "../team.css";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { SITE_ICONS } from "@/lib/seo";
 
 // A separate root layout so the internal team backend never loads the public
 // site's stylesheet (and vice versa). The backend is Arabic only.
 export const metadata = {
   title: "لوحة التحكم | مدار",
   robots: { index: false, follow: false },
-  icons: { icon: { url: "/assets/images/favicon.svg", type: "image/svg+xml" } },
+  icons: SITE_ICONS,
 };
 
 export default function AdminLayout({ children }) {

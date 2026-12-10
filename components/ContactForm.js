@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { useLang } from "./LanguageProvider";
 import FormSuccess from "./FormSuccess";
@@ -52,6 +53,7 @@ export default function ContactForm() {
       })
       .then(() => {
         setStatus("success");
+        track("contact_form_submit", { form_name: "contact" });
         form.reset();
         setStatusOther(false);
       })

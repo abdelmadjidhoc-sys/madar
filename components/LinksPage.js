@@ -19,7 +19,7 @@ const BRAND_LINKS = [
  * footer. The featured card shows the same video banner as /join.
  */
 export default function LinksPage() {
-  const { t } = useLang();
+  const { t, link } = useLang();
 
   return (
     <main id="main" className="links-page">
@@ -54,7 +54,7 @@ export default function LinksPage() {
             <span>{t("linksPage.channelLabel")}</span>
           </a>
 
-          <a className="link-button" href="/contact">
+          <a className="link-button" href={link("/contact")}>
             <span className="link-button-icon">
               <img src="/assets/images/logo-on-dark.svg" alt="" />
             </span>

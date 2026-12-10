@@ -17,8 +17,9 @@ const ACTIVITY_ICONS = [BroadcastIcon, BookIcon, CalendarIcon, MicIcon, CameraIc
 
 /** "Read more" link to another page, used at the end of the summary sections. */
 function MoreLink({ href, children }) {
+  const { link } = useLang();
   return (
-    <a className="section-link" href={href}>
+    <a className="section-link" href={link(href)}>
       <span>{children}</span>
       <ArrowIcon className="icon icon-arrow" />
     </a>
@@ -26,7 +27,7 @@ function MoreLink({ href, children }) {
 }
 
 export default function HomePage() {
-  const { t } = useLang();
+  const { t, link } = useLang();
 
   return (
     <>
@@ -71,12 +72,12 @@ export default function HomePage() {
                 <ArrowIcon className="icon icon-arrow" />
               </a>
 
-              <a className="btn btn--outline" href="/contact">
+              <a className="btn btn--outline" href={link("/contact")}>
                 <span>{t("contact.bookSession")}</span>
                 <ArrowIcon className="icon icon-arrow" />
               </a>
 
-              <a className="btn btn--outline" href="/join">
+              <a className="btn btn--outline" href={link("/join")}>
                 <span>{t("contact.joinTeam")}</span>
                 <ArrowIcon className="icon icon-arrow" />
               </a>
@@ -182,12 +183,12 @@ export default function HomePage() {
               <h3 className="contact-subheading">{t("contact.formHeading")}</h3>
               <p>{t("contact.formIntro")}</p>
               <div className="contact-actions">
-                <a className="btn btn--primary" href="/contact">
+                <a className="btn btn--primary" href={link("/contact")}>
                   <span>{t("contact.bookSession")}</span>
                   <ArrowIcon className="icon icon-arrow" />
                 </a>
 
-                <a className="btn btn--outline" href="/join">
+                <a className="btn btn--outline" href={link("/join")}>
                   <span>{t("contact.joinTeam")}</span>
                   <ArrowIcon className="icon icon-arrow" />
                 </a>

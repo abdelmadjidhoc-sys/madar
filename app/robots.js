@@ -13,6 +13,5 @@ export default function robots() {
       disallow: ["/adminmadar/", "/api/"],
     },
     sitemap: `${PUBLIC_ORIGIN}/sitemap.xml`,
-    host: PUBLIC_ORIGIN,
   };
 }

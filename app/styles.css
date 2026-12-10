@@ -1633,6 +1633,8 @@ section h2 {
 }
 
 .footer-lang {
+  /* A link (to the page in the other language): keep the box it had as a button. */
+  display: inline-block;
   margin-block-start: var(--space-1);
   padding: var(--space-2) var(--space-4);
   font-size: 0.85rem;
@@ -2211,6 +2213,12 @@ html[lang="en"] .footer-lang {
   font-size: 0.95rem;
   font-style: normal;
   color: rgba(28, 26, 23, 0.72);
+}
+
+/* Links in the text (e.g. a news item's link to its original post) */
+.article-body a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .article-body figure {

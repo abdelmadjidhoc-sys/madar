@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { useLang } from "./LanguageProvider";
 import FormSuccess from "./FormSuccess";
@@ -88,6 +89,7 @@ export default function JoinForm() {
       })
       .then(() => {
         setStatus("success");
+        track("join_form_submit", { form_name: "join" });
         form.reset();
         setHeardOther(false);
         setHasExperience(false);

@@ -1,16 +1,8 @@
 import AboutPage from "@/components/about/AboutPage";
-import { DocumentTitle } from "@/components/LanguageProvider";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "من نحن | مدار",
-  description: "تعرّف على منصة مدار: رؤيتها ورسالتها ومبادئها وأهدافها وأنشطتها وقصة بدايتها.",
-};
+export const metadata = staticPageMetadata("about", "ar");
 
 export default function Page() {
-  return (
-    <>
-      <DocumentTitle titleKey="aboutPage.metaTitle" />
-      <AboutPage />
-    </>
-  );
+  return <AboutPage />;
 }

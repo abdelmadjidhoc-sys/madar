@@ -6,6 +6,7 @@ import SiteFooter from "../SiteFooter";
 import PageHero from "../PageHero";
 import { useLang } from "../LanguageProvider";
 import { ARTICLES, articleVersion } from "@/lib/articles";
+import { articlePath } from "@/lib/locale";
 
 /** Latin digits in both languages, to match every other number on the site. */
 export function formatDate(date, lang) {
@@ -21,7 +22,7 @@ function ArticleCard({ article, Heading }) {
   const v = articleVersion(article, lang);
   return (
     <article className="article-card" lang={v.lang} dir={v.lang === "ar" ? "rtl" : "ltr"}>
-      <a className="article-card-link" href={"/articles/" + article.slug}>
+      <a className="article-card-link" href={articlePath(article, lang)}>
         {article.cover && <img className="article-card-cover" src={article.cover} alt="" />}
         <div className="article-card-body">
           <time dateTime={article.date}>{formatDate(article.date, v.lang)}</time>

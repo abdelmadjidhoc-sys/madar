@@ -1,12 +1,8 @@
 import FormPage from "@/components/FormPage";
 import CoverageBriefForm from "@/components/CoverageBriefForm";
-import { DocumentTitle } from "@/components/LanguageProvider";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "نموذج التنسيق للتغطية الإعلامية | مدار",
-  description: "اطلب تغطية إعلامية لفعاليتك من منصة مدار.",
-  robots: { index: false, follow: false },
-};
+export const metadata = staticPageMetadata("coverageForm", "ar");
 
 /**
  * Public coordination form: shared by link with clients who want Madar to
@@ -14,11 +10,8 @@ export const metadata = {
  */
 export default function CoverageFormPage() {
   return (
-    <>
-      <DocumentTitle titleKey="coverageFormPage.metaTitle" />
-      <FormPage pageKey="coverageFormPage" standalone showLogo>
-        <CoverageBriefForm />
-      </FormPage>
-    </>
+    <FormPage pageKey="coverageFormPage" standalone showLogo>
+      <CoverageBriefForm />
+    </FormPage>
   );
 }

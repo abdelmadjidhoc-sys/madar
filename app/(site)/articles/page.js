@@ -1,16 +1,8 @@
 import ArticlesPage from "@/components/articles/ArticlesPage";
-import { DocumentTitle } from "@/components/LanguageProvider";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "مقالات | مدار",
-  description: "مقالات مدار حول الشباب والفرص والتطوع والتعليم في دولة قطر.",
-};
+export const metadata = staticPageMetadata("articles", "ar");
 
 export default function Page() {
-  return (
-    <>
-      <DocumentTitle titleKey="articlesPage.metaTitle" />
-      <ArticlesPage />
-    </>
-  );
+  return <ArticlesPage />;
 }

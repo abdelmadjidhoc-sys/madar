@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useLang } from "./LanguageProvider";
+import { splitLocale } from "@/lib/locale";
 
 const LINKS = [
   ["/", "nav.home"],
@@ -14,11 +15,11 @@ const LINKS = [
 
 /**
  * Sticky header with nav and mobile menu (the language switch lives in the footer).
- * Nav links go to the four site pages; the current one gets aria-current.
+ * Nav links go to the site pages in the current language; the current one gets aria-current.
  * `onHome` makes the logo an in-page #top link instead of a link to /.
  */
 export default function SiteHeader({ onHome = false }) {
-  const { t } = useLang();
+  const { t, link } = useLang();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
@@ -46,13 +47,14 @@ export default function SiteHeader({ onHome = false }) {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const pathname = usePathname();
+  // The page's path without the /en prefix, to compare with LINKS.
+  const pathname = splitLocale(usePathname()).path;
 
   const navList = (onClick) => (
     <ul>
       {LINKS.map(([href, key]) => (
         <li key={href}>
-          <a href={href} aria-current={pathname === href || (href !== "/" && pathname.startsWith(href + "/")) ? "page" : undefined} onClick={onClick}>
+          <a href={link(href)} aria-current={pathname === href || (href !== "/" && pathname.startsWith(href + "/")) ? "page" : undefined} onClick={onClick}>
             {t(key)}
           </a>
         </li>
@@ -63,7 +65,7 @@ export default function SiteHeader({ onHome = false }) {
   return (
     <header className={"site-header" + (scrolled ? " is-scrolled" : "")} id="siteHeader">
       <div className="container header-inner">
-        <a className="logo logo--header" href={onHome ? "#top" : "/"} aria-label="Madar / مدار">
+        <a className="logo logo--header" href={onHome ? "#top" : link("/")} aria-label="Madar / مدار">
           <img className="logo-img" src="/assets/images/logo-on-dark.svg" alt={t("brand.name")} />
         </a>
 

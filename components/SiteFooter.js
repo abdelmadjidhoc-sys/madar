@@ -1,16 +1,24 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useLang } from "./LanguageProvider";
+import { counterpartPath } from "@/lib/counterpart";
 import SocialList from "./SocialList";
 
-/** `onHome` keeps the logo as an in-page #top link. */
+/**
+ * `onHome` keeps the logo as an in-page #top link.
+ * The language switch is a real link to the same page in the other language
+ * (/about and /en/about), so search engines can follow it.
+ */
 export default function SiteFooter({ onHome = false }) {
-  const { lang, setLang, t } = useLang();
+  const { lang, t, link } = useLang();
+  const pathname = usePathname();
+  const otherLang = lang === "ar" ? "en" : "ar";
 
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
-        <a className="logo logo--footer" href={onHome ? "#top" : "/"} aria-label="Madar / مدار">
+        <a className="logo logo--footer" href={onHome ? "#top" : link("/")} aria-label="Madar / مدار">
           <img className="logo-img" src="/assets/images/logo-on-dark.svg" alt={t("brand.name")} />
         </a>
 
@@ -31,9 +39,9 @@ export default function SiteFooter({ onHome = false }) {
             Design&apos;s Nock
           </a>
         </p>
-        <button className="footer-lang" type="button" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>
+        <a className="footer-lang" href={counterpartPath(pathname)} hrefLang={otherLang} lang={otherLang}>
           {t("nav.langToggle")}
-        </button>
+        </a>
       </div>
     </footer>
   );

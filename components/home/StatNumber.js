@@ -2,23 +2,25 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** Counts up from 0 to `value` (ease-out, 1.5s) the first time it's half in view. */
+/**
+ * Shows `value`, and counts up to it from 0 (ease-out, 1.5s) the first time
+ * it's half in view. The real number is what the server sends, so search
+ * engines and visitors without JavaScript see it; the count-up is an extra.
+ */
 export default function StatNumber({ value, suffix = "" }) {
   const ref = useRef(null);
-  const [current, setCurrent] = useState(0);
+  const [current, setCurrent] = useState(value);
 
   useEffect(() => {
     const el = ref.current;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion || !("IntersectionObserver" in window)) {
-      setCurrent(value);
-      return;
-    }
+    if (reduceMotion || !("IntersectionObserver" in window)) return;
 
     let frame;
     function animate() {
       const duration = 1500;
       let start = null;
+      setCurrent(0);
       function step(timestamp) {
         if (start === null) start = timestamp;
         const progress = Math.min((timestamp - start) / duration, 1);

@@ -80,7 +80,7 @@ function Block({ block }) {
 }
 
 export default function ArticleView({ article }) {
-  const { lang, t } = useLang();
+  const { lang, t, link } = useLang();
   const v = articleVersion(article, lang);
   const author = article.author && (article.author[v.lang] || article.author.ar || article.author.en);
 
@@ -91,7 +91,7 @@ export default function ArticleView({ article }) {
       <main id="main" lang={v.lang} dir={v.lang === "ar" ? "rtl" : "ltr"}>
         <header className="page-hero article-hero" id="top">
           <div className="container">
-            <a className="article-back" href="/articles">
+            <a className="article-back" href={link("/articles")}>
               {t("articlesPage.back")}
             </a>
             {v.kicker && <p className="page-hero-eyebrow">{v.kicker}</p>}

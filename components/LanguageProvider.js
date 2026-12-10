@@ -1,16 +1,15 @@
 "use client";
 
 /**
- * Arabic/English switching. Arabic is the default and what the server
- * renders; a visitor's saved choice (localStorage) is applied on mount.
- * Switching sets <html lang/dir>, so the CSS logical properties in
- * app/styles.css mirror the whole layout automatically.
+ * Gives every component the page's language and its texts. The language
+ * comes from the URL: Arabic pages live at the plain paths, English pages
+ * under /en (see lib/locale.js), and each root layout passes its language
+ * here. So the server renders the right language and search engines can read
+ * both; switching language is a normal link to the other URL (SiteFooter).
  */
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect } from "react";
 import { MADAR_CONTENT } from "@/lib/content";
-
-const STORAGE_KEY = "madar-lang";
-const DEFAULT_LANG = "ar";
+import { DEFAULT_LANG, localePath } from "@/lib/locale";
 
 const LanguageContext = createContext(null);
 
@@ -21,35 +20,9 @@ function getPath(obj, path) {
   }, obj);
 }
 
-/** `forcedLang` pins the language (the team backend is Arabic only and ignores the saved choice). */
-export function LanguageProvider({ children, forcedLang }) {
-  const [lang, setLangState] = useState(forcedLang || DEFAULT_LANG);
-
-  useEffect(() => {
-    if (forcedLang) return;
-    let saved = null;
-    try {
-      saved = localStorage.getItem(STORAGE_KEY);
-    } catch (e) {
-      /* private browsing / storage disabled — stay on the default */
-    }
-    if (saved && MADAR_CONTENT[saved]) setLangState(saved);
-  }, [forcedLang]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute("lang", lang);
-    document.documentElement.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
-  }, [lang]);
-
-  const setLang = useCallback((next) => {
-    if (forcedLang) return;
-    setLangState(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch (e) {
-      /* language just won't persist */
-    }
-  }, [forcedLang]);
+/** `lang` is "ar" or "en" (`forcedLang` is the older name, still used by the Arabic-only team backend). */
+export function LanguageProvider({ children, lang: langProp, forcedLang }) {
+  const lang = langProp || forcedLang || DEFAULT_LANG;
 
   const t = useCallback(
     (path) => {
@@ -62,7 +35,10 @@ export function LanguageProvider({ children, forcedLang }) {
     [lang]
   );
 
-  return <LanguageContext.Provider value={{ lang, setLang, t }}>{children}</LanguageContext.Provider>;
+  /** A site path in the page's language: link("/about") is "/en/about" on English pages. */
+  const link = useCallback((path) => localePath(lang, path), [lang]);
+
+  return <LanguageContext.Provider value={{ lang, t, link }}>{children}</LanguageContext.Provider>;
 }
 
 export function useLang() {
@@ -70,9 +46,11 @@ export function useLang() {
 }
 
 /**
- * Keeps document.title in the active language. Renders nothing.
- * Next streams the (Arabic) metadata <title> in after hydration, which can
- * overwrite ours on a fresh load — so re-assert it whenever the title changes.
+ * Keeps document.title in sync with a content key. Renders nothing. Only the
+ * team backend uses it; public pages get their title from the server
+ * (lib/seo.js).
+ * Next streams the metadata <title> in after hydration, which can overwrite
+ * ours on a fresh load, so re-assert it whenever the title changes.
  */
 export function DocumentTitle({ titleKey }) {
   const { t } = useLang();

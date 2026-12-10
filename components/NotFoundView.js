@@ -11,7 +11,7 @@ import { ArrowIcon } from "./icons";
  * render (app/(site)/error.js, which passes `onRetry`).
  */
 export default function NotFoundView({ code = "404", titleKey = "common.notFoundTitle", textKey = "common.notFoundText", onRetry }) {
-  const { t } = useLang();
+  const { t, link } = useLang();
 
   return (
     <>
@@ -33,7 +33,7 @@ export default function NotFoundView({ code = "404", titleKey = "common.notFound
                   {t("common.retry")}
                 </button>
               )}
-              <a className={"btn " + (onRetry ? "btn--outline" : "btn--primary")} href="/">
+              <a className={"btn " + (onRetry ? "btn--outline" : "btn--primary")} href={link("/")}>
                 <span>{t("common.backHome")}</span>
                 <ArrowIcon className="icon icon-arrow" />
               </a>

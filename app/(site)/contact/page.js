@@ -1,19 +1,13 @@
 import FormPage from "@/components/FormPage";
 import ContactForm from "@/components/ContactForm";
-import { DocumentTitle } from "@/components/LanguageProvider";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "طلب جلسة توجيه | مدار",
-  description: "احجز جلسة توجيه وتطوير مع مدار عبر النموذج التالي.",
-};
+export const metadata = staticPageMetadata("contact", "ar");
 
 export default function ContactPage() {
   return (
-    <>
-      <DocumentTitle titleKey="sessionPage.metaTitle" />
-      <FormPage pageKey="sessionPage">
-        <ContactForm />
-      </FormPage>
-    </>
+    <FormPage pageKey="sessionPage">
+      <ContactForm />
+    </FormPage>
   );
 }

@@ -1,17 +1,9 @@
 import LinksPage from "@/components/LinksPage";
-import { DocumentTitle } from "@/components/LanguageProvider";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "روابطنا | مدار",
-  description: "كل روابط مدار في مكان واحد.",
-  robots: { index: false },
-};
+export const metadata = staticPageMetadata("links", "ar");
 
+// A link-in-bio page: kept out of search results and out of the sitemap.
 export default function Page() {
-  return (
-    <>
-      <DocumentTitle titleKey="linksPage.metaTitle" />
-      <LinksPage />
-    </>
-  );
+  return <LinksPage />;
 }
