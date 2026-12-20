@@ -1,5 +1,7 @@
 import Link from "next/link";
 import CoverageRow from "@/components/admin/CoverageRow";
+import Contributions from "@/components/admin/Contributions";
+import { listContributions } from "@/lib/contributions";
 import { getPool } from "@/lib/db";
 import { listCoverages } from "@/lib/coverages";
 import { CLOSED_STATUSES, isAssigned, isOverdue, qatarDateKey, qatarToday } from "@/lib/coverageMeta";
@@ -34,7 +36,7 @@ export default async function DashboardPage() {
   if (!member || !isMemberOrAbove(member.role)) return null;
   const admin = isAdminRole(member.role);
 
-  const coverages = await listCoverages();
+  const [coverages, contributions] = await Promise.all([listCoverages(), listContributions()]);
   const today = qatarToday();
   const open = coverages.filter((c) => !CLOSED_STATUSES.includes(c.status));
 
@@ -77,6 +79,8 @@ export default async function DashboardPage() {
           </div>
         </div>
       )}
+
+      <Contributions people={contributions} currentId={member.id} />
 
       {overdue.length > 0 && (
         <Section title="متأخرة" empty="" items={overdue} />
