@@ -2,8 +2,17 @@
 
 import { useState } from "react";
 
-/** Two-step delete for a coverage request: first click asks, second click deletes. */
-export default function DeleteRequestButton({ requestId }) {
+/**
+ * Two-step delete: first click asks, second click deletes. For a coverage request
+ * by default; other pages pass their own endpoint, texts and page to go back to.
+ */
+export default function DeleteRequestButton({
+  requestId,
+  endpoint = "/api/admin/coverage-requests/" + requestId,
+  backTo = "/adminmadar/coverage-requests",
+  label = "حذف الطلب",
+  question = "حذف هذا الطلب نهائيًا؟",
+}) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -12,10 +21,10 @@ export default function DeleteRequestButton({ requestId }) {
     setBusy(true);
     setError("");
     try {
-      const res = await fetch("/api/admin/coverage-requests/" + requestId, { method: "DELETE" });
+      const res = await fetch(endpoint, { method: "DELETE" });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || "حدث خطأ. حاول مرة أخرى");
-      window.location.href = "/adminmadar/coverage-requests";
+      window.location.href = backTo;
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -25,14 +34,14 @@ export default function DeleteRequestButton({ requestId }) {
   if (!confirming) {
     return (
       <button type="button" className="team-btn team-btn--danger" onClick={() => setConfirming(true)}>
-        حذف الطلب
+        {label}
       </button>
     );
   }
 
   return (
     <span className="request-delete-confirm">
-      <span>حذف هذا الطلب نهائيًا؟</span>
+      <span>{question}</span>
       <button type="button" className="team-btn team-btn--danger" onClick={remove} disabled={busy}>
         {busy ? "جارٍ الحذف…" : "نعم، احذف"}
       </button>

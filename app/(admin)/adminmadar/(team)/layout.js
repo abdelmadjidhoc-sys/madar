@@ -4,7 +4,7 @@ import TeamHeader from "@/components/admin/TeamHeader";
 import { countOpenRequests } from "@/lib/coverageRequests";
 import { currentMember } from "@/lib/session";
 import { getPool } from "@/lib/db";
-import { ROLE_LABELS, canSeeRequests, isAdminRole, isMemberOrAbove } from "@/lib/roles";
+import { ROLE_LABELS, canSeeMeetings, canSeeRequests, isAdminRole, isMemberOrAbove } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +34,7 @@ export default async function TeamLayout({ children }) {
         name={member.full_name}
         roleLabel={ROLE_LABELS[member.role]}
         isAdmin={isAdminRole(member.role)}
+        showMeetings={canSeeMeetings(member.role)}
         showRequests={canSeeRequests(member.role)}
         openCoverageRequests={openCoverageRequests}
         pendingMembers={pendingMembers}

@@ -13,7 +13,6 @@ import {
   formatDateTime,
   formatDay,
   formatShortDateTime,
-  isOverdue,
 } from "@/lib/coverageMeta";
 import { requireMember } from "@/lib/session";
 import { isAdminRole } from "@/lib/roles";
@@ -66,7 +65,6 @@ export default async function CoverageDetailPage({ params }) {
 
       <p className="coverage-badges">
         <StatusBadge status={coverage.status} />
-        {isOverdue(coverage) && <span className="status-badge status-badge--overdue">متأخرة</span>}
       </p>
 
       {fromRequest && admin && (

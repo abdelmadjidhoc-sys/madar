@@ -1,12 +1,14 @@
 import Link from "next/link";
 import CoverageRow from "@/components/admin/CoverageRow";
 import Contributions from "@/components/admin/Contributions";
+import MeetingRow from "@/components/admin/MeetingRow";
 import { listContributions } from "@/lib/contributions";
 import { getPool } from "@/lib/db";
 import { listCoverages } from "@/lib/coverages";
-import { CLOSED_STATUSES, isAssigned, isOverdue, qatarDateKey, qatarToday } from "@/lib/coverageMeta";
+import { listMeetings, splitMeetings } from "@/lib/meetings";
+import { CLOSED_STATUSES, isAssigned, qatarDateKey, qatarToday } from "@/lib/coverageMeta";
 import { currentMember } from "@/lib/session";
-import { isAdminRole, isMemberOrAbove } from "@/lib/roles";
+import { canSeeMeetings, isAdminRole, isMemberOrAbove } from "@/lib/roles";
 
 export const metadata = { title: "الرئيسية | مدار" };
 
@@ -36,7 +38,11 @@ export default async function DashboardPage() {
   if (!member || !isMemberOrAbove(member.role)) return null;
   const admin = isAdminRole(member.role);
 
-  const [coverages, contributions] = await Promise.all([listCoverages(), listContributions()]);
+  const [coverages, contributions, meetings] = await Promise.all([
+    listCoverages(),
+    listContributions(),
+    canSeeMeetings(member.role) ? listMeetings().then((all) => splitMeetings(all).upcoming.slice(0, 3)) : [],
+  ]);
   const today = qatarToday();
   const open = coverages.filter((c) => !CLOSED_STATUSES.includes(c.status));
 
@@ -46,7 +52,6 @@ export default async function DashboardPage() {
   const myEdits = open
     .filter((c) => isAssigned(c, member.id, "editor") && ["assigned", "covered", "editing"].includes(c.status))
     .sort((a, b) => (a.editDeadline || "9").localeCompare(b.editDeadline || "9"));
-  const overdue = open.filter((c) => isOverdue(c) && (admin || c.team.some((p) => p.memberId === member.id)));
   const awaitingApproval = open.filter((c) => c.status === "review");
   const upcoming = open
     .filter((c) => qatarDateKey(c.startsAt) >= today)
@@ -73,17 +78,25 @@ export default async function DashboardPage() {
             <strong>{awaitingApproval.length}</strong>
             <span>تغطيات بانتظار الاعتماد</span>
           </div>
-          <div className={"team-stat" + (overdue.length > 0 ? " is-alert" : "")}>
-            <strong>{overdue.length}</strong>
-            <span>تغطيات متأخرة</span>
-          </div>
         </div>
       )}
 
       <Contributions people={contributions} currentId={member.id} />
 
-      {overdue.length > 0 && (
-        <Section title="متأخرة" empty="" items={overdue} />
+      {meetings.length > 0 && (
+        <section className="team-section">
+          <div className="team-section-head">
+            <h2>اجتماعات المسؤولين القادمة</h2>
+            <Link className="team-link" href="/adminmadar/meetings">
+              عرض كل الاجتماعات
+            </Link>
+          </div>
+          <div className="coverage-list">
+            {meetings.map((meeting) => (
+              <MeetingRow key={meeting.id} meeting={meeting} />
+            ))}
+          </div>
+        </section>
       )}
 
       {admin && awaitingApproval.length > 0 && (

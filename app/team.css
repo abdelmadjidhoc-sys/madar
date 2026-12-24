@@ -351,7 +351,6 @@ a.team-stat:hover {
 .status-badge--review { background: #ecd0d7; color: #6a1829; }
 .status-badge--published { background: var(--admin-teal); color: var(--admin-cream); }
 .status-badge--cancelled { background: #ddd; color: #555; text-decoration: line-through; }
-.status-badge--overdue { background: var(--admin-maroon); color: var(--admin-cream); }
 
 /* ---------- Toolbar ---------- */
 .team-toolbar {

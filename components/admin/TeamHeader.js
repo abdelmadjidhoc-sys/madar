@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /** Top bar of the team backend: logo, navigation (by role), name and logout. */
-export default function TeamHeader({ name, roleLabel, isAdmin, showRequests, openCoverageRequests = 0, pendingMembers = 0 }) {
+export default function TeamHeader({ name, roleLabel, isAdmin, showMeetings, showRequests, openCoverageRequests = 0, pendingMembers = 0 }) {
   const pathname = usePathname();
 
   const links = [
     ["/adminmadar", "الرئيسية", true],
     ["/adminmadar/coverages", "التغطيات", false],
+    ...(showMeetings ? [["/adminmadar/meetings", "الاجتماعات", false]] : []),
     ...(isAdmin ? [["/adminmadar/coverage-requests", "طلبات التغطية", false, openCoverageRequests, " طلب جديد"]] : []),
     ...(isAdmin ? [["/adminmadar/members", "الأعضاء", false, pendingMembers, " حساب بانتظار تحديد الصلاحية"]] : []),
     ...(showRequests ? [["/adminmadar/requests", "الطلبات والرسائل", false]] : []),

@@ -178,6 +178,24 @@ async function main() {
 
   console.log("coverage_requests table is ready.");
 
+  // Meetings of the managers (اجتماعات المسؤولين).
+  await client.query(`
+    CREATE TABLE IF NOT EXISTS meetings (
+      id SERIAL PRIMARY KEY,
+      title TEXT NOT NULL,
+      starts_at TIMESTAMPTZ NOT NULL,
+      ends_at TIMESTAMPTZ,
+      location TEXT,
+      meeting_url TEXT,
+      agenda TEXT,
+      created_by INTEGER REFERENCES members(id) ON DELETE SET NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+  `);
+
+  console.log("meetings table is ready.");
+
   await client.end();
 }
 
