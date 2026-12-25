@@ -41,7 +41,7 @@ export default async function DashboardPage() {
   const [coverages, contributions, meetings] = await Promise.all([
     listCoverages(),
     listContributions(),
-    canSeeMeetings(member.role) ? listMeetings().then((all) => splitMeetings(all).upcoming.slice(0, 3)) : [],
+    canSeeMeetings(member.role) ? listMeetings(member).then((all) => splitMeetings(all).upcoming.slice(0, 3)) : [],
   ]);
   const today = qatarToday();
   const open = coverages.filter((c) => !CLOSED_STATUSES.includes(c.status));
@@ -86,7 +86,7 @@ export default async function DashboardPage() {
       {meetings.length > 0 && (
         <section className="team-section">
           <div className="team-section-head">
-            <h2>اجتماعات المسؤولين القادمة</h2>
+            <h2>الاجتماعات القادمة</h2>
             <Link className="team-link" href="/adminmadar/meetings">
               عرض كل الاجتماعات
             </Link>

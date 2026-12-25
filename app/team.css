@@ -501,6 +501,22 @@ textarea.team-input:focus-visible {
   color: var(--admin-ink);
 }
 
+/* Invitee list of the meeting form: one block per role. */
+.meeting-invite-hint {
+  margin: 0.25rem 0 0;
+  font-weight: 400;
+}
+
+.meeting-invite-group {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(28, 26, 23, 0.1);
+}
+
+.meeting-invite-all {
+  font-weight: 700;
+}
+
 .team-actions {
   display: flex;
   flex-wrap: wrap;

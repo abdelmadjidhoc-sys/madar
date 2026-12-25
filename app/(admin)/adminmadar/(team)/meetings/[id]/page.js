@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import DeleteRequestButton from "@/components/admin/DeleteRequestButton";
 import { formatDateTime } from "@/lib/coverageMeta";
-import { getMeeting } from "@/lib/meetings";
-import { canManageMeetings } from "@/lib/roles";
+import { canSeeMeeting, getMeeting } from "@/lib/meetings";
+import { ROLE_LABELS, canManageMeetings } from "@/lib/roles";
 import { requireMeetingsAccess } from "@/lib/session";
 
 export const metadata = { title: "تفاصيل الاجتماع | مدار" };
@@ -11,7 +11,7 @@ export const metadata = { title: "تفاصيل الاجتماع | مدار" };
 export default async function MeetingDetailPage({ params }) {
   const member = await requireMeetingsAccess();
   const meeting = await getMeeting(Number((await params).id));
-  if (!meeting) notFound();
+  if (!meeting || !canSeeMeeting(member, meeting)) notFound();
   const canManage = canManageMeetings(member.role);
 
   return (
@@ -66,6 +66,17 @@ export default async function MeetingDetailPage({ params }) {
             </div>
           )}
         </dl>
+      </section>
+
+      <section className="team-panel">
+        <h2>المدعوون ({meeting.invitees.length})</h2>
+        <ul className="team-text">
+          {meeting.invitees.map((person) => (
+            <li key={person.memberId}>
+              {person.name} ({ROLE_LABELS[person.role]})
+            </li>
+          ))}
+        </ul>
       </section>
 
       {meeting.agenda && (

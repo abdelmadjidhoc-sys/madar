@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatDateTime } from "@/lib/coverageMeta";
 
-/** One managers' meeting as a clickable row. */
+/** One meeting as a clickable row. */
 export default function MeetingRow({ meeting }) {
   const place = meeting.location || (meeting.meetingUrl ? "عبر الإنترنت" : "");
   return (

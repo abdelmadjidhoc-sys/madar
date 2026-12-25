@@ -4,16 +4,16 @@ import { listMeetings, splitMeetings } from "@/lib/meetings";
 import { canManageMeetings } from "@/lib/roles";
 import { requireMeetingsAccess } from "@/lib/session";
 
-export const metadata = { title: "اجتماعات المسؤولين | مدار" };
+export const metadata = { title: "الاجتماعات | مدار" };
 
 export default async function MeetingsPage() {
   const member = await requireMeetingsAccess();
-  const { upcoming, past } = splitMeetings(await listMeetings());
+  const { upcoming, past } = splitMeetings(await listMeetings(member));
 
   return (
     <main className="admin-main team-main">
       <div className="team-section-head">
-        <h1 className="team-title">اجتماعات المسؤولين</h1>
+        <h1 className="team-title">الاجتماعات</h1>
         {canManageMeetings(member.role) && (
           <Link className="team-btn" href="/adminmadar/meetings/new">
             + اجتماع جديد

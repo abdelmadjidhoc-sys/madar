@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import MeetingForm from "@/components/admin/MeetingForm";
-import { getMeeting } from "@/lib/meetings";
+import { getMeeting, listInvitableMembers } from "@/lib/meetings";
 import { requireMeetingsManager } from "@/lib/session";
 
 export const metadata = { title: "تعديل الاجتماع | مدار" };
@@ -13,7 +13,7 @@ export default async function EditMeetingPage({ params }) {
   return (
     <main className="admin-main team-main team-main--narrow">
       <h1 className="team-title">تعديل الاجتماع</h1>
-      <MeetingForm meeting={meeting} />
+      <MeetingForm people={await listInvitableMembers()} meeting={meeting} />
     </main>
   );
 }

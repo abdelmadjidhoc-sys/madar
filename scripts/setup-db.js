@@ -178,7 +178,7 @@ async function main() {
 
   console.log("coverage_requests table is ready.");
 
-  // Meetings of the managers (اجتماعات المسؤولين).
+  // Meetings (الاجتماعات).
   await client.query(`
     CREATE TABLE IF NOT EXISTS meetings (
       id SERIAL PRIMARY KEY,
@@ -194,7 +194,27 @@ async function main() {
     );
   `);
 
-  console.log("meetings table is ready.");
+  // Who is invited to each meeting. Meetings created before this table existed were
+  // for all the managers, so they get that list once, when the table is first created.
+  const { rows: inviteesTable } = await client.query("SELECT to_regclass('meeting_invitees') IS NOT NULL AS found");
+  if (!inviteesTable[0].found) {
+    await client.query("BEGIN");
+    await client.query(`
+      CREATE TABLE meeting_invitees (
+        meeting_id INTEGER NOT NULL REFERENCES meetings(id) ON DELETE CASCADE,
+        member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+        PRIMARY KEY (meeting_id, member_id)
+      );
+    `);
+    await client.query(`
+      INSERT INTO meeting_invitees (meeting_id, member_id)
+      SELECT t.id, m.id FROM meetings t CROSS JOIN members m
+      WHERE m.is_active = true AND m.role IN ('manager', 'ceo', 'admin');
+    `);
+    await client.query("COMMIT");
+  }
+
+  console.log("meetings tables are ready.");
 
   await client.end();
 }
