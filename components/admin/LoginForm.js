@@ -63,6 +63,10 @@ export default function LoginForm() {
         </button>
 
         <p className="admin-auth-switch">
+          <a href="/adminmadar/forgot">نسيت كلمة المرور؟</a>
+        </p>
+
+        <p className="admin-auth-switch">
           ليس لديك حساب؟ <a href="/adminmadar/signup">إنشاء حساب</a>
         </p>
       </form>

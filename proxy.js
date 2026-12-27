@@ -1,7 +1,7 @@
 /**
  * Guards the team backend. Anyone without a correctly signed session cookie is
- * sent to the login page (pages) or gets a 401 (API). The login and sign-up
- * pages and endpoints stay open. This only checks the cookie signature (the
+ * sent to the login page (pages) or gets a 401 (API). The login, sign-up and
+ * forgot-password pages and endpoints stay open. This only checks the cookie signature (the
  * proxy doesn't touch the database); the pages and every API handler load the
  * member from the database and check their role (lib/auth.js), so this is
  * not the only line of defense.
@@ -21,8 +21,12 @@ import {
 const OPEN_PATHS = [
   "/adminmadar/login",
   "/adminmadar/signup",
+  "/adminmadar/forgot",
+  "/adminmadar/reset",
   "/api/admin/login",
   "/api/admin/signup",
+  "/api/admin/password/forgot",
+  "/api/admin/password/reset",
   "/api/admin/logout",
 ];
 
