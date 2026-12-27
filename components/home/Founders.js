@@ -9,12 +9,14 @@ const PHOTOS = [
   "/assets/images/founders/founder-saleh.jpg",
   "/assets/images/founders/founder-khulood.jpg",
   "/assets/images/founders/founder-zaher.jpg",
+  "/assets/images/founders/founder-saleh-abdullah.jpg",
 ];
 
 /**
  * Portrait cards; hover/focus reveals achievements (pure CSS). Hover doesn't
  * fire reliably on touch, so a tap toggles .is-active (one card at a time,
- * closed by a tap outside), reusing the same CSS state.
+ * closed by a tap outside), reusing the same CSS state. A founder without
+ * achievements gets a plain card: the photo stays, nothing to reveal.
  */
 export default function Founders() {
   const { t } = useLang();
@@ -38,7 +40,9 @@ export default function Founders() {
           {founders.map((founder, i) => (
             <article
               key={PHOTOS[i]}
-              className={"founder-card" + (active === i ? " is-active" : "")}
+              className={
+                "founder-card" + (active === i ? " is-active" : "") + (founder.achievements.length ? "" : " founder-card--plain")
+              }
               tabIndex={0}
               onClick={() => setActive(active === i ? null : i)}
               onKeyDown={(event) => {
@@ -46,11 +50,13 @@ export default function Founders() {
               }}
             >
               <img className="founder-photo" src={PHOTOS[i]} alt={founder.name} />
-              <ul className="founder-achievements">
-                {founder.achievements.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+              {founder.achievements.length > 0 && (
+                <ul className="founder-achievements">
+                  {founder.achievements.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
               <div className="founder-info">
                 <h3>{founder.name}</h3>
                 <p>{founder.bio}</p>

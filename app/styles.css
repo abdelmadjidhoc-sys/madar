@@ -866,6 +866,15 @@ section h2 {
   opacity: 0.1;
 }
 
+/* No achievements to reveal: the photo stays as it is. */
+.founder-card.founder-card--plain .founder-photo {
+  opacity: 1;
+}
+
+.founder-card--plain {
+  cursor: default;
+}
+
 .founder-achievements {
   position: absolute;
   inset: 0;
@@ -935,9 +944,17 @@ section h2 {
   }
 }
 
+/* Five people: three then two, and all five in one row once there is room. */
 @media (min-width: 1000px) {
   .founders-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1240px) {
+  .founders-grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--space-4);
   }
 }
 
