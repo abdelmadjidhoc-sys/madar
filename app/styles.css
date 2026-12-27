@@ -881,19 +881,33 @@ section h2 {
   inset-block-end: 84px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 0.5em;
   margin: 0;
   padding: var(--space-5) var(--space-4);
   padding-inline-start: calc(var(--space-4) + 1.1em);
   list-style: disc;
+  /* A long list on a small card can still be scrolled (touch, wheel), with no visible bar. */
   overflow-y: auto;
+  scrollbar-width: none;
   color: var(--color-ink-on-teal);
   font-size: 0.92rem;
   line-height: 1.5;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s var(--ease-out);
+}
+
+.founder-achievements::-webkit-scrollbar {
+  display: none;
+}
+
+/* Centred when it fits; from the top when it doesn't, so the first item is never cut off. */
+.founder-achievements li:first-child {
+  margin-block-start: auto;
+}
+
+.founder-achievements li:last-child {
+  margin-block-end: auto;
 }
 
 .founder-achievements li::marker {
@@ -944,17 +958,41 @@ section h2 {
   }
 }
 
-/* Five people: three then two, and all five in one row once there is room. */
+/* Five people side by side, all the same size: nobody sits above anybody else.
+   The cards are narrow here, so they are a little taller and the achievements
+   are set smaller, which lets every list fit without scrolling. */
 @media (min-width: 1000px) {
-  .founders-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (min-width: 1240px) {
   .founders-grid {
     grid-template-columns: repeat(5, 1fr);
     gap: var(--space-4);
+  }
+
+  .founder-card {
+    aspect-ratio: 5 / 8;
+  }
+
+  .founder-achievements {
+    inset-block-end: 76px;
+    gap: 0.4em;
+    padding: var(--space-4) var(--space-3);
+    padding-inline-start: calc(var(--space-3) + 1em);
+    font-size: 0.69rem;
+    line-height: 1.4;
+  }
+
+  .founder-info {
+    padding: var(--space-3);
+  }
+
+  .founder-card h3 {
+    font-size: 0.92rem;
+  }
+}
+
+/* Small laptops: the row is tighter still, so the cards get taller to keep the lists fitting. */
+@media (min-width: 1000px) and (max-width: 1219px) {
+  .founder-card {
+    aspect-ratio: 1 / 2;
   }
 }
 
