@@ -56,7 +56,7 @@ export async function DELETE(request, { params }) {
       subject: "حُذف طلب تغطية: " + rows[0].event_name,
       title: "حُذف طلب تغطية",
       rows: [["الفعالية", rows[0].event_name], ["الجهة", rows[0].organization], ["بواسطة", member.full_name]],
-      path: "/adminmadar/coverage-requests",
+      path: "/adminmadar/coverages",
       actorId: member.id,
       origin: siteOrigin(request),
     });

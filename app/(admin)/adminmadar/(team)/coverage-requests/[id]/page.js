@@ -5,19 +5,20 @@ import { getRequest } from "@/lib/coverageRequests";
 import { formatDateTime, formatShortDateTime } from "@/lib/coverageMeta";
 import { requireAdmin } from "@/lib/session";
 
-export const metadata = { title: "طلب تغطية | مدار" };
+export const metadata = { title: "نموذج التنسيق | مدار" };
 
-/** One coordination form sent by a client, with the button to turn it into a coverage. */
+/** One coordination form sent by a client. Opened from the page of the coverage created from it. */
 export default async function CoverageRequestPage({ params }) {
   await requireAdmin();
   const req = await getRequest(Number((await params).id));
   if (!req) notFound();
+  const backTo = req.coverageId ? "/adminmadar/coverages/" + req.coverageId : "/adminmadar/coverages";
 
   return (
     <main className="admin-main team-main team-main--narrow">
       <p>
-        <Link className="team-link" href="/adminmadar/coverage-requests">
-          → كل طلبات التغطية
+        <Link className="team-link" href={backTo}>
+          {req.coverageId ? "→ العودة إلى التغطية" : "→ كل التغطيات"}
         </Link>
       </p>
 
@@ -27,23 +28,23 @@ export default async function CoverageRequestPage({ params }) {
 
       <p className="coverage-badges">
         {req.coverageId ? (
-          <span className="status-badge status-badge--assigned">تم إنشاء تغطية</span>
+          <span className="status-badge status-badge--assigned">في التغطيات</span>
         ) : (
-          <span className="status-badge status-badge--request">طلب جديد</span>
+          <span className="status-badge status-badge--request">بدون تغطية</span>
         )}
       </p>
 
       <section className="team-panel">
         {req.coverageId ? (
           <p className="team-text request-next">
-            أُنشئت من هذا الطلب التغطية:{" "}
+            التغطية الخاصة بهذا الطلب:{" "}
             <Link className="team-link" href={"/adminmadar/coverages/" + req.coverageId}>
               {req.coverageTitle || "عرض التغطية"}
             </Link>
           </p>
         ) : (
           <div className="request-next">
-            <p className="team-text">إذا تقرر تغطية هذه الفعالية، أنشئ منها تغطية (تُعبّأ بياناتها تلقائيًا) ثم عيّن الفريق.</p>
+            <p className="team-text">لا توجد تغطية مرتبطة بهذا الطلب (حُذفت أو لم تُنشأ). يمكنك إنشاؤها من جديد ببيانات الطلب.</p>
             <Link className="team-btn" href={"/adminmadar/coverages/new?request=" + req.id}>
               إنشاء تغطية من هذا الطلب
             </Link>
@@ -153,7 +154,7 @@ export default async function CoverageRequestPage({ params }) {
       </section>
 
       <div className="team-actions">
-        <DeleteRequestButton requestId={req.id} />
+        <DeleteRequestButton requestId={req.id} backTo={backTo} label="حذف النموذج" question="حذف هذا النموذج نهائيًا؟ (التغطية تبقى)" />
       </div>
     </main>
   );

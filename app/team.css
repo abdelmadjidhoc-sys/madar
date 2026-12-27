@@ -351,6 +351,7 @@ a.team-stat:hover {
 .status-badge--review { background: #ecd0d7; color: #6a1829; }
 .status-badge--published { background: var(--admin-teal); color: var(--admin-cream); }
 .status-badge--cancelled { background: #ddd; color: #555; text-decoration: line-through; }
+.status-badge--archived { background: #e6e1d6; color: #4a453c; }
 
 /* ---------- Toolbar ---------- */
 .team-toolbar {
@@ -549,6 +550,23 @@ textarea.team-input:focus-visible {
 
 .status-actions-cancel {
   margin-inline-start: auto;
+}
+
+/* "Finished, move to the archive": set apart from the status buttons above it. */
+.archive-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(28, 26, 23, 0.1);
+}
+
+.archive-action .team-text {
+  margin: 0;
+  flex: 1 1 16rem;
 }
 
 .team-inline {
@@ -800,55 +818,6 @@ textarea.team-input:focus-visible {
   color: var(--admin-maroon);
 }
 
-/* System admin only: set a member's password from their card */
-.member-password-link {
-  grid-column: 1 / -1;
-  justify-self: start;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--admin-teal);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.member-password-link:hover {
-  color: var(--admin-teal-dark);
-}
-
-.member-password-link:focus-visible {
-  outline: 2px solid var(--admin-amber);
-  outline-offset: 2px;
-}
-
-.member-password {
-  grid-column: 1 / -1;
-  display: grid;
-  gap: 0.4rem;
-  margin-block: 0.35rem 0.2rem;
-}
-
-.member-password label {
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.member-password-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.member-password-row .team-input {
-  flex: 1 1 14rem;
-  min-width: 0;
-}
-
 @media (max-width: 760px) {
   .member-head {
     display: none;
@@ -1061,7 +1030,7 @@ textarea.team-input:focus-visible {
 }
 
 
-/* ---------- Coverage requests (/adminmadar/coverage-requests) ---------- */
+/* ---------- Coordination forms (/adminmadar/coverage-requests/:id) ---------- */
 .request-intro {
   margin: 0 0 1.25rem;
   color: rgba(28, 26, 23, 0.7);

@@ -2,12 +2,14 @@
  * POST /api/coverage-form
  * Public coordination form (نموذج التنسيق للتغطية الإعلامية, page /coverage-form)
  * filled in by a client who wants Madar to cover their event. Each submission
- * is saved as a coverage request (coverage_requests), shown to managers on
- * /adminmadar/coverage-requests; it is not a coverage. The optional logo arrives base64-encoded in the JSON body
- * and is stored as BYTEA.
+ * becomes a coverage straight away (status "new", no team yet), with no approval
+ * step in between. What the client wrote is kept in coverage_requests, linked to
+ * that coverage; managers open it from the coverage's page.
+ * The optional logo arrives base64-encoded in the JSON body and is stored as BYTEA.
  */
 import { getPool } from "@/lib/db";
 import { fromQatarInput } from "@/lib/coverageMeta";
+import { logActivity } from "@/lib/coverages";
 import { notifyCoverageRequest } from "@/lib/notifications";
 import { siteOrigin } from "@/lib/siteOrigin";
 import { clientIp, tooManyAttempts } from "@/lib/rateLimit";
@@ -89,15 +91,26 @@ export async function POST(request) {
     return fail("Missing or invalid fields");
   }
 
-  let requestId;
+  let coverageId;
+  const client = await getPool().connect();
   try {
-    const { rows } = await getPool().query(
+    await client.query("BEGIN");
+    // The coverage itself: status "new", no team yet. A manager assigns the team next.
+    const coverage = await client.query(
+      `INSERT INTO coverages (title, organization, location, starts_at, status)
+       VALUES ($1, $2, $3, $4, 'new') RETURNING id`,
+      [eventName, organization, location, startsAt]
+    );
+    coverageId = coverage.rows[0].id;
+    await logActivity(client, coverageId, null, "created", { note: "من نموذج التنسيق · " + organizerName });
+
+    // Everything the client wrote, linked to that coverage.
+    await client.query(
       `INSERT INTO coverage_requests
          (event_name, organization, starts_at, location, main_goal, youth_message, organizer_name,
           organizer_phone, key_figures, interviewees, collab, instagram, include_logo,
-          logo_filename, logo_mime_type, logo_data, remarks, accepted_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,now())
-       RETURNING id`,
+          logo_filename, logo_mime_type, logo_data, remarks, accepted_at, coverage_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,now(),$18)`,
       [
         eventName,
         organization,
@@ -116,17 +129,22 @@ export async function POST(request) {
         logoData ? logoMimeType || "application/octet-stream" : null,
         logoData,
         remarks,
+        coverageId,
       ]
     );
-    requestId = rows[0].id;
+    await client.query("COMMIT");
   } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
     console.error("coverage request insert failed", err);
     return fail("Server error", 500);
+  } finally {
+    client.release();
   }
 
-  // Emails مسؤول قسم, مؤسس and مدير النظام. Never throws: the request is already saved.
+  // Emails مسؤول قسم, مؤسس and مدير النظام, after the connection is released (the pool
+  // holds a single connection). Never throws: the coverage is already saved.
   await notifyCoverageRequest({
-    request: { id: requestId, eventName, organization, startsAt, location, organizerName, organizerPhone },
+    request: { coverageId, eventName, organization, startsAt, location, organizerName, organizerPhone },
     origin: siteOrigin(request),
   });
   return Response.json({ ok: true });

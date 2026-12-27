@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import MemberShell from "@/components/admin/MemberShell";
 import TeamHeader from "@/components/admin/TeamHeader";
-import { countOpenRequests } from "@/lib/coverageRequests";
 import { currentMember } from "@/lib/session";
 import { getPool } from "@/lib/db";
 import { ROLE_LABELS, canSeeMeetings, canSeeRequests, isAdminRole, isMemberOrAbove } from "@/lib/roles";
@@ -23,8 +22,6 @@ export default async function TeamLayout({ children }) {
     );
   }
 
-  // New coverage requests (not yet turned into a coverage), shown on the nav link.
-  const openCoverageRequests = isAdminRole(member.role) ? await countOpenRequests() : 0;
   // New accounts waiting for a role (زائر), shown on the members link.
   const pendingMembers = isAdminRole(member.role) ? await countPendingMembers() : 0;
 
@@ -36,7 +33,6 @@ export default async function TeamLayout({ children }) {
         isAdmin={isAdminRole(member.role)}
         showMeetings={canSeeMeetings(member.role)}
         showRequests={canSeeRequests(member.role)}
-        openCoverageRequests={openCoverageRequests}
         pendingMembers={pendingMembers}
       />
       {children}

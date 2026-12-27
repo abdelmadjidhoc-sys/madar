@@ -21,17 +21,17 @@ const BUTTON_LABELS = {
 };
 
 /**
- * Status buttons and the edit-link field of a coverage. `allowed` and `canEditLink`
- * come from the server and only decide what to show; the API enforces the same rules.
+ * Status buttons, the edit-link field and the "finished" (archive) button of a coverage.
+ * `allowed`, `canEditLink` and `canArchive` come from the server and only decide what to show; the API enforces the same rules.
  */
-export default function CoverageActions({ coverageId, status, deliverableUrl, allowed, canEditLink }) {
+export default function CoverageActions({ coverageId, status, deliverableUrl, allowed, canEditLink, canArchive = false, archived = false }) {
   const [link, setLink] = useState(deliverableUrl);
   const [note, setNote] = useState("");
   const [manual, setManual] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function send(payload) {
+  async function send(payload, goTo) {
     setBusy(true);
     setError("");
     try {
@@ -42,7 +42,8 @@ export default function CoverageActions({ coverageId, status, deliverableUrl, al
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || "حدث خطأ. حاول مرة أخرى");
-      window.location.reload();
+      if (goTo) window.location.href = goTo;
+      else window.location.reload();
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -56,7 +57,7 @@ export default function CoverageActions({ coverageId, status, deliverableUrl, al
     send(payload);
   }
 
-  if (!canEditLink && allowed.length === 0) return null;
+  if (!canEditLink && !canArchive && allowed.length === 0) return null;
 
   // The natural next step gets the main button; "send back" and "cancel" get their own;
   // anything else an admin may jump to goes in the "تغيير الحالة" dropdown.
@@ -153,6 +154,30 @@ export default function CoverageActions({ coverageId, status, deliverableUrl, al
             )}
           </div>
         </>
+      )}
+
+      {canArchive && (
+        <div className="archive-action">
+          <p className="team-text">
+            {archived
+              ? "هذه التغطية في الأرشيف ولا تظهر في صفحة التغطيات."
+              : "انتهى العمل على هذه التغطية؟ انقلها إلى الأرشيف فتختفي من صفحة التغطيات، ويمكن إعادتها في أي وقت."}
+          </p>
+          {archived ? (
+            <button className="team-btn team-btn--ghost" type="button" disabled={busy} onClick={() => send({ action: "unarchive" })}>
+              إعادة إلى التغطيات
+            </button>
+          ) : (
+            <button
+              className="team-btn"
+              type="button"
+              disabled={busy}
+              onClick={() => send({ action: "archive" }, "/adminmadar/coverages")}
+            >
+              ✓ منتهية، نقل إلى الأرشيف
+            </button>
+          )}
+        </div>
       )}
 
       <p className="team-error" role="alert">

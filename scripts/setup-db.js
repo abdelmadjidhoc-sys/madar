@@ -139,6 +139,10 @@ async function main() {
     );
   `);
 
+  // Set when a manager marks a coverage as finished: it moves from the coverages
+  // page to the archive (/adminmadar/coverages/archive). NULL = still on the coverages page.
+  await client.query("ALTER TABLE coverages ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ");
+
   console.log("coverages tables are ready.");
 
   // Coverage requests: the public coordination form (نموذج التنسيق, /coverage-form)

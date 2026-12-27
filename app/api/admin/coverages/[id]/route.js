@@ -3,6 +3,8 @@
  *   { action: "update", ...fields }                     مسؤول قسم / مؤسس: edit details and team
  *   { action: "status", status, note?, deliverableUrl? } move to another status (see allowedNextStatuses)
  *   { action: "link", deliverableUrl }                  admins or the assigned editor: set/clear the edit link
+ *   { action: "archive" } / { action: "unarchive" }     مسؤول قسم and above: mark as finished (moves it to the
+ *                                                       archive, off the coverages page) or bring it back
  * Every rule is enforced here on the server; the buttons in the UI only mirror it.
  * The system admin is emailed about every change (unless they made it).
  */
@@ -41,6 +43,9 @@ export async function PATCH(request, { params }) {
     if (body.action === "update") response = await update(client, member, coverage, body);
     else if (body.action === "status") response = await changeStatus(client, member, coverage, body);
     else if (body.action === "link") response = await changeLink(client, member, coverage, body);
+    else if (body.action === "archive" || body.action === "unarchive") {
+      response = await setArchived(client, member, coverage, body.action === "archive");
+    }
     else response = fail("طلب غير معروف");
 
     if (response.ok) {
@@ -94,6 +99,10 @@ function adminNotice(body, before, after, member) {
     if (after.deliverableUrl !== before.deliverableUrl) rows.push(["رابط المونتاج", after.deliverableUrl || "حُذف"]);
     const note = typeof body.note === "string" ? body.note.trim().slice(0, 500) : "";
     if (note) rows.push(["ملاحظة", note]);
+  } else if (action === "archive" || action === "unarchive") {
+    subject = (action === "archive" ? "أُرشفت تغطية: " : "أُعيدت تغطية من الأرشيف: ") + after.title;
+    title = action === "archive" ? "أُنهيت تغطية ونُقلت إلى الأرشيف" : "أُعيدت تغطية من الأرشيف";
+    rows.push(["الحالة", STATUS_LABELS[after.status]]);
   } else if (action === "link") {
     subject = "رابط مونتاج لتغطية: " + after.title;
     title = "تغيّر رابط المونتاج لتغطية";
@@ -209,5 +218,18 @@ async function changeLink(client, member, coverage, body) {
     coverage.id,
   ]);
   await logActivity(client, coverage.id, member.id, "link");
+  return Response.json({ ok: true });
+}
+
+/** Marks a coverage as finished (off the coverages page, into the archive) or brings it back. */
+async function setArchived(client, member, coverage, archived) {
+  if (!isAdminRole(member.role)) return fail("لا تملك صلاحية لهذا الإجراء", 403);
+  if (Boolean(coverage.archivedAt) === archived) return Response.json({ ok: true });
+
+  await client.query(
+    "UPDATE coverages SET archived_at = " + (archived ? "now()" : "NULL") + ", updated_at = now() WHERE id = $1",
+    [coverage.id]
+  );
+  await logActivity(client, coverage.id, member.id, archived ? "archived" : "unarchived");
   return Response.json({ ok: true });
 }

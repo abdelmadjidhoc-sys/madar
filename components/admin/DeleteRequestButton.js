@@ -9,7 +9,7 @@ import { useState } from "react";
 export default function DeleteRequestButton({
   requestId,
   endpoint = "/api/admin/coverage-requests/" + requestId,
-  backTo = "/adminmadar/coverage-requests",
+  backTo = "/adminmadar/coverages",
   label = "حذف الطلب",
   question = "حذف هذا الطلب نهائيًا؟",
 }) {

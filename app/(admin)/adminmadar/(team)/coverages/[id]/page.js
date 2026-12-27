@@ -29,6 +29,10 @@ function describe(entry) {
       return "تم تعديل فريق العمل";
     case "link":
       return "تم تحديث رابط المونتاج";
+    case "archived":
+      return "أُنهيت التغطية ونُقلت إلى الأرشيف";
+    case "unarchived":
+      return "أُعيدت التغطية من الأرشيف";
     case "status":
       return "الحالة: " + STATUS_LABELS[entry.from] + " ← " + STATUS_LABELS[entry.to];
     default:
@@ -49,9 +53,15 @@ export default async function CoverageDetailPage({ params }) {
   return (
     <main className="admin-main team-main team-main--narrow">
       <p>
-        <Link className="team-link" href="/adminmadar/coverages">
-          → كل التغطيات
-        </Link>
+        {coverage.archivedAt ? (
+          <Link className="team-link" href="/adminmadar/coverages/archive">
+            → أرشيف التغطيات
+          </Link>
+        ) : (
+          <Link className="team-link" href="/adminmadar/coverages">
+            → كل التغطيات
+          </Link>
+        )}
       </p>
 
       <div className="team-section-head">
@@ -65,13 +75,14 @@ export default async function CoverageDetailPage({ params }) {
 
       <p className="coverage-badges">
         <StatusBadge status={coverage.status} />
+        {coverage.archivedAt && <span className="status-badge status-badge--archived">في الأرشيف</span>}
       </p>
 
       {fromRequest && admin && (
         <p className="team-text request-prefill-note">
-          أُنشئت هذه التغطية من طلب تغطية:{" "}
+          وصلت هذه التغطية من نموذج التنسيق.{" "}
           <Link className="team-link" href={"/adminmadar/coverage-requests/" + fromRequest.id}>
-            {fromRequest.eventName}
+            عرض النموذج الذي أرسلته الجهة
           </Link>
         </p>
       )}
@@ -155,6 +166,8 @@ export default async function CoverageDetailPage({ params }) {
         deliverableUrl={coverage.deliverableUrl}
         allowed={allowedNextStatuses(member, coverage)}
         canEditLink={canEditLink(member, coverage)}
+        canArchive={admin}
+        archived={Boolean(coverage.archivedAt)}
       />
 
       <section className="team-panel">
